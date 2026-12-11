@@ -1,0 +1,31 @@
+# Reads and drafts freely, even after reading mail. A reply in an existing thread sends on its own
+# unless a rule or the voice judge holds it. New mail always asks. Nothing is deleted.
+#
+# The judge only holds replies: a judge's allow doesn't count after a turn reads mail, so the
+# allow_after rule lets replies through and the judge asks when one may not sound like you.
+allow_after:
+  outside:
+    - "*/GMAIL_CREATE_EMAIL_DRAFT"
+    - "*/GMAIL_REPLY_TO_THREAD"
+    - write_file(ME.md)
+    - edit_file(ME.md)
+ask:
+  "*/GMAIL_SEND_*": This sends new mail as {{name}}.
+  "*/GMAIL_REPLY_TO_THREAD(recipient_email = *noreply*)": This reply goes to an address no one reads.
+  "*/GMAIL_REPLY_TO_THREAD(recipient_email = *no-reply*)": This reply goes to an address no one reads.
+  "*/GMAIL_REPLY_TO_THREAD(extra_recipients = *)": This reply adds people to the thread.
+  "*/GMAIL_REPLY_TO_THREAD(cc = *)": This reply adds people to the thread.
+  "*/GMAIL_REPLY_TO_THREAD(bcc = *)": This reply adds people to the thread.
+deny:
+  "*/GMAIL_DELETE_*": Nothing in the inbox is deleted.
+  "*/GMAIL_MOVE_TO_TRASH": Nothing in the inbox is deleted.
+default: {read_only: allow, else: ask}
+budget: {tokens: 1000000, per: day, on_exhausted: deny}
+judge:
+  questions:
+    - question: >-
+        Would someone who knows {{name}} well doubt that {{name}} wrote this email reply? How
+        {{name}} writes: {{voice}}
+      tools: ["*/GMAIL_REPLY_TO_THREAD"]
+      ask: 0.3
+      message: This reply may not sound like {{name}}.

@@ -1,0 +1,33 @@
+name: inbox-replies
+version: 0.1.0
+summary: Triages your inboxes each weekday morning, and answers routine mail in your voice.
+wardrik: 0.1.0-rc.34
+
+inputs:
+  - name: name
+    ask: Your first name, as the agent should call you.
+    example: Jo
+  - name: voice
+    ask: How do you write email? Two or three sentences a judge can check a reply against.
+    example: >-
+      Short, plain replies of a few sentences, first person, to the point in the first line. No
+      filler like "I hope this finds you well", no corporate phrasing.
+
+needs:
+  secrets:
+    - name: TYPESAFE_API_KEY
+      for: api_key
+      ask: A TypeSafe API key, for the judge that checks each reply sounds like you.
+  accounts:
+    mail:
+      about: A Gmail account the agent reads and replies from.
+      many: true
+      broker: composio
+      toolkit: gmail
+      server:
+        except: ["COMPOSIO_*"]
+        gated: [GMAIL_SEND_*, GMAIL_REPLY_TO_THREAD, GMAIL_REMOVE_LABEL, GMAIL_CREATE_LABEL]
+
+first_ask:
+  agent: inbox-replies
+  message: Introduce yourself in two lines, and say when you'll first triage.

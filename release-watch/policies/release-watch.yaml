@@ -1,0 +1,15 @@
+# Reads feeds and keeps its notes. It may set its own triggers before it has read any release.
+# Once a turn has read a release, changing a trigger asks.
+allow:
+  - self_trigger_set
+  - write_file(WATCHING.md)
+  - edit_file(WATCHING.md)
+allow_after:
+  outside:
+    - write_file(WATCHING.md)
+    - edit_file(WATCHING.md)
+deny:
+  delete_file: Notes are kept.
+  self_trigger_remove: Triggers are removed by a person.
+default: {read_only: allow, else: ask}
+budget: {tokens: 500000, per: day, on_exhausted: deny}

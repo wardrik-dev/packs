@@ -1,0 +1,22 @@
+name: weekly-research
+version: 0.1.0
+summary: Researches one question a week about your field, and keeps a short page of what holds true.
+wardrik: 0.1.0-rc.34
+
+inputs:
+  - name: field
+    ask: What should it research? A field, a market or a technology.
+    example: Open-source agent runtimes, and who adopts them.
+  - name: goal
+    ask: What will you do with what it finds?
+    example: Decide where my project fits, and which claims I can back.
+
+needs:
+  secrets:
+    - name: BRAVE_API_KEY
+      for: api_key
+      ask: A Brave Search API key, for web_search.
+
+first_ask:
+  agent: weekly-research
+  message: Write your HEARTBEAT.md checklist, then say what you'll research first.

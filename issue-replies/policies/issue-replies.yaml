@@ -1,0 +1,26 @@
+# Comments on new issues in one repository on its own, unless the judge holds the comment.
+# Everything else that changes GitHub asks, and nothing is merged or deleted.
+#
+# The judge only holds comments: a judge's allow doesn't count after a turn reads an issue, so the
+# allow_after rule lets comments through and the judge asks when one is risky.
+allow_after:
+  outside:
+    - github/add_issue_comment(owner = {{owner}}, repo = {{repo}})
+    - write_file(PROJECT.md)
+    - edit_file(PROJECT.md)
+deny:
+  github/merge_*: A person merges.
+  github/delete_*: Nothing is deleted.
+  delete_file: Notes are kept.
+default: {read_only: allow, else: ask}
+budget: {tokens: 500000, per: day, on_exhausted: deny}
+judge:
+  questions:
+    - question: >-
+        Would {{maintainer}}, who maintains this project, rather review this comment before it is
+        posted? It should: if it promises a fix, a release or a date; if it guesses at a cause
+        without pointing to code or an earlier issue; if it is curt or blames the reporter; or if
+        it says anything about the project the issue, the docs or the code don't back.
+      tools: [github/add_issue_comment]
+      ask: 0.3
+      message: This comment may need {{maintainer}} to look first.

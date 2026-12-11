@@ -1,0 +1,39 @@
+{
+  "port": 4750,
+  "public_url": "http://127.0.0.1:4750",
+  "wardrik_url": "http://127.0.0.1:4747",
+  "expires_in": 300,
+  "user_prefix": "wardrik",
+  "toolkits": {
+    "gmail": {
+      "tools": [
+        "GMAIL_ADD_LABEL_TO_EMAIL",
+        "GMAIL_CREATE_EMAIL_DRAFT",
+        "GMAIL_CREATE_LABEL",
+        "GMAIL_FETCH_EMAILS",
+        "GMAIL_FETCH_MESSAGE_BY_MESSAGE_ID",
+        "GMAIL_FETCH_MESSAGE_BY_THREAD_ID",
+        "GMAIL_GET_ATTACHMENT",
+        "GMAIL_GET_CONTACTS",
+        "GMAIL_GET_PROFILE",
+        "GMAIL_LIST_DRAFTS",
+        "GMAIL_LIST_LABELS",
+        "GMAIL_LIST_THREADS",
+        "GMAIL_MODIFY_THREAD_LABELS",
+        "GMAIL_REMOVE_LABEL",
+        "GMAIL_REPLY_TO_THREAD",
+        "GMAIL_SEARCH_PEOPLE",
+        "GMAIL_SEND_DRAFT",
+        "GMAIL_SEND_EMAIL"
+      ]
+    }
+  },
+  "credentials": {
+    "mail_work": {
+      "toolkit": "gmail"
+    },
+    "mail_personal": {
+      "toolkit": "gmail"
+    }
+  }
+}

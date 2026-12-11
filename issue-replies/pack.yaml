@@ -1,0 +1,35 @@
+name: issue-replies
+version: 0.1.0
+summary: Answers each new issue on your GitHub repository within minutes, and holds any reply a judge doubts.
+wardrik: 0.1.0-rc.34
+
+inputs:
+  - name: owner
+    ask: The GitHub owner of the repository, a user or an organization.
+    example: acme
+  - name: repo
+    ask: The repository's name.
+    example: widgets
+  - name: maintainer
+    ask: Your name, as maintainers sign comments.
+    example: Jo
+
+needs:
+  secrets:
+    - name: ISSUES_HOOK_SECRET
+      generate: true
+    - name: TYPESAFE_API_KEY
+      for: api_key
+      ask: A TypeSafe API key, for the judge that checks each reply before it posts.
+  config:
+    mcp:
+      github:
+        url: https://api.githubcopilot.com/mcp/
+        credential: github
+        gated: [create_*, update_*, merge_*, delete_*, push_*, add_*]
+
+first_ask:
+  agent: issue-replies
+  message: >-
+    Read the repository's README and docs, and write what you learn about where to send people
+    in PROJECT.md. Then say the webhook to add, from your issues trigger.

@@ -1,0 +1,14 @@
+# A teammate: researches, and keeps its notes and drafts. It has no tool that publishes or sends.
+allow:
+  - web_search
+  - deep_research
+  - write_file(*)
+  - edit_file(*)
+allow_after:
+  outside:
+    - write_file(*)
+    - edit_file(*)
+deny:
+  delete_file: Notes and drafts are kept.
+default: {read_only: allow, else: ask}
+budget: {tokens: 1500000, per: week, on_exhausted: deny}

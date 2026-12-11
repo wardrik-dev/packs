@@ -1,0 +1,19 @@
+# Works on a branch in its own worktree without asking. It never pushes, merges or deletes. A re-run,
+# a comment or a pull request asks.
+allow: ["claude/*", write_file(MEMORY.md), edit_file(MEMORY.md)]
+allow_after:
+  outside: ["claude/*", write_file(MEMORY.md), edit_file(MEMORY.md)]
+ask:
+  github/create_pull_request: This opens a pull request.
+  github/add_*: This comments on GitHub.
+  github_actions/actions_re_run*: This re-runs CI.
+deny:
+  claude/delete: Nothing is deleted.
+  "claude/execute(command = git push*)": A person pushes.
+  "claude/execute(command = *--force*)": Nothing is force-pushed.
+  "claude/execute(command = *--no-gpg-sign*)": Commits are signed.
+  "claude/execute(command = *gpgsign=false*)": Commits are signed.
+  github/merge_*: A person merges.
+  github/delete_*: Nothing is deleted.
+default: {read_only: allow, else: ask}
+budget: {tokens: 3000000, per: day, on_exhausted: deny}

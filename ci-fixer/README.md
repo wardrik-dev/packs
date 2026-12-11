@@ -1,0 +1,43 @@
+# ci-fixer
+
+Explains each failed CI run on your GitHub repository within minutes. When the fix is small and
+clear, it makes it on a branch with Claude Code and tells you the branch. You push and merge.
+
+```sh
+rik install ci-fixer
+```
+
+## What you need
+
+- The `claude` harness in your `config.yaml`. See
+  [Harnesses](https://docs.wardrik.dev/build/harnesses/).
+- A checkout of the repository on this machine. The pack adds it to `checkouts`.
+- A GitHub credential named `github`, from an OAuth app or a token. See
+  [Accounts](https://docs.wardrik.dev/build/accounts/).
+- A webhook on the repository, for workflow runs. After install, the agent says its URL.
+
+## What it does
+
+- Reads each failed run's jobs and logs, and says the cause with the failing step and the link.
+- Says when a failure looks flaky, and proposes a re-run.
+- Fixes small failures on a branch named `fix-<run id>`, and runs the failing test there.
+- Keeps `MEMORY.md`: flaky tests, and what fixed past failures.
+
+## What it does without asking
+
+- Reads runs, logs, issues and code.
+- Works in its own worktree with Claude Code, and commits there.
+- Writes and edits `MEMORY.md`.
+
+## What it asks first
+
+- Re-running CI, commenting, or opening a pull request.
+- Anything else that changes GitHub.
+
+## What it never does
+
+- Pushes or force-pushes, skips commit signing, merges, or deletes anything.
+
+## Budget
+
+3,000,000 tokens a day. It stops when the budget runs out.

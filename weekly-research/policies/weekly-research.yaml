@@ -1,0 +1,8 @@
+# Researches and keeps notes. Anything else asks.
+allow: [web_search, deep_research, write_file(*), edit_file(*)]
+allow_after:
+  outside: [write_file(*), edit_file(*)]
+deny:
+  delete_file: Notes are kept.
+default: {read_only: allow, else: ask}
+budget: {tokens: 1500000, per: week, on_exhausted: deny}

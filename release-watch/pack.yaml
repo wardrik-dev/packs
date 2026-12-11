@@ -1,0 +1,16 @@
+name: release-watch
+version: 0.1.0
+summary: Reads new releases of the projects you depend on, and says which ones change your work.
+wardrik: 0.1.0-rc.34
+
+inputs:
+  - name: work
+    ask: What do you build, and what does it depend on?
+    example: An Elixir web app on Phoenix and Ecto, deployed with Fly.
+  - name: projects
+    ask: Which GitHub repositories should it watch? Give each as owner/name, separated by spaces.
+    example: phoenixframework/phoenix elixir-ecto/ecto superfly/flyctl
+
+first_ask:
+  agent: release-watch
+  message: Set your releases trigger from WATCHING.md.

@@ -1,0 +1,46 @@
+name: growth-team
+version: 0.1.0
+summary: A small marketing team for your business that researches, drafts and reports, and never publishes.
+wardrik: 0.1.0-rc.34
+
+inputs:
+  - name: business
+    ask: What is your business, and who is it for? Two or three sentences.
+    example: Fernbrook sells refillable cleaning products online to people in small apartments.
+  - name: site
+    ask: Your website's address.
+    example: https://fernbrook.example
+  - name: competitors
+    ask: Who do you compete with? Names or sites, separated by commas.
+    example: Blueland, Grove Collaborative, Dropps
+  - name: term
+    ask: One search term you want to win.
+    example: refillable cleaning spray
+  - name: voice
+    ask: How does your business sound? A sentence or two.
+    example: Warm and practical, a little wry, never preachy.
+
+needs:
+  secrets:
+    - name: BRAVE_API_KEY
+      for: api_key
+      ask: A Brave Search API key, for web_search.
+  config:
+    notify:
+      targets:
+        growth-reports: {agent: growth, conversation: reports}
+    workspace:
+      shared:
+        agent:competitor-watch: {write: [agent:growth]}
+        agent:content-drafts: {write: [agent:growth]}
+        agent:search-term: {write: [agent:growth]}
+    roles:
+      growth-lead:
+        rules:
+          - {verbs: [read, ask], kinds: [agent]}
+    bindings:
+      - {org: "{{org}}", role: growth-lead, subjects: [agent:growth]}
+
+first_ask:
+  agent: growth
+  message: Ask each of your team for its first run, then say what they're starting on.

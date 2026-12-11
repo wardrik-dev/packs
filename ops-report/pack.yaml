@@ -1,0 +1,21 @@
+name: ops-report
+version: 0.1.0
+summary: Says each morning how your Wardrik deployment ran, and raises what needs a person.
+wardrik: 0.1.0-rc.34
+
+needs:
+  config:
+    roles:
+      ops-observer:
+        rules:
+          - {verbs: [nodes, runtime, audit], kinds: [deployment]}
+      ops-reader:
+        rules:
+          - {verbs: [read, events], kinds: [agent]}
+    bindings:
+      - {org: deployment, role: ops-observer, subjects: [agent:ops-report]}
+      - {org: "{{org}}", role: ops-reader, subjects: [agent:ops-report]}
+
+first_ask:
+  agent: ops-report
+  message: Read the deployment, and write BASELINE.md from what's normal today.

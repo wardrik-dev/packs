@@ -1,0 +1,6 @@
+# Reads the deployment and keeps its baseline. It changes nothing else.
+allow: [run_lua, write_file(BASELINE.md), edit_file(BASELINE.md)]
+allow_after:
+  outside: [write_file(BASELINE.md), edit_file(BASELINE.md)]
+default: {read_only: allow, else: ask}
+budget: {tokens: 2000000, per: day, on_exhausted: deny}

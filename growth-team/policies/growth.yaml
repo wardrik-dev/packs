@@ -1,0 +1,19 @@
+# The lead: reads and steers its team, and asks them for work. It can't change, stop or remove an
+# agent, and nothing it does leaves the deployment.
+allow:
+  - agent_ask
+  - write_file(*)
+  - edit_file(*)
+allow_after:
+  outside:
+    - agent_ask
+    - write_file(*)
+    - edit_file(*)
+deny:
+  agent_define: The team is changed by a person.
+  agent_schedule: The team is changed by a person.
+  agent_trigger_set: The team is changed by a person.
+  agent_trigger_remove: The team is changed by a person.
+  delete_file: Notes and drafts are kept.
+default: {read_only: allow, else: ask}
+budget: {tokens: 1000000, per: day, on_exhausted: deny}

@@ -1,0 +1,13 @@
+# Runs the broker as a user service. Copy it to ~/.config/systemd/user/, then:
+#   systemctl --user daemon-reload && systemctl --user enable --now wardrik-broker
+# If elixir isn't on systemd's PATH, as with a version manager, put its full path in ExecStart.
+[Unit]
+Description=Wardrik credential broker for Composio
+After=network-online.target
+
+[Service]
+ExecStart=/usr/bin/env elixir %h/.config/wardrik/broker/broker.exs
+Restart=on-failure
+
+[Install]
+WantedBy=default.target
