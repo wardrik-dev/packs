@@ -17,6 +17,7 @@ defmodule Check do
   @needs_keys ~w(secrets accounts servers apis computers notify_targets local)
   @local_keys ~w(harnesses checkouts roles bindings workspace)
   @account_keys ~w(about app many server)
+  @server_keys ~w(gated except)
   @agent_keys_left_out ~w(model owner org channels)
   @sections [
     "What it does",
@@ -148,10 +149,14 @@ defmodule Check do
   defp check_accounts(name, accounts) do
     Enum.flat_map(accounts, fn {slot, account} ->
       unknown = account |> Map.keys() |> Enum.reject(&(&1 in @account_keys))
+      unknown_server = account |> Map.get("server", %{}) |> Map.keys() |> Enum.reject(&(&1 in @server_keys))
 
       [
         unless(is_binary(account["app"]), do: "#{name}/pack.yaml: account #{slot} names its app"),
-        unless(unknown == [], do: "#{name}/pack.yaml: account #{slot} can't set #{Enum.join(unknown, ", ")}")
+        unless(unknown == [], do: "#{name}/pack.yaml: account #{slot} can't set #{Enum.join(unknown, ", ")}"),
+        unless(unknown_server == [],
+          do: "#{name}/pack.yaml: account #{slot}'s server can't set #{Enum.join(unknown_server, ", ")}"
+        )
       ]
     end)
   end
