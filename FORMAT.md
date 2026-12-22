@@ -99,8 +99,14 @@ installer gives each account a name, such as `mail_work` or `mail_personal`.
 
 - `app` names the app to connect. For example, `gmail` or `sentry`. Your deployment's broker
   connects the app. The pack doesn't name the broker.
-- `server` holds MCP server settings. Every account of the slot gets these settings. They have the
-  same format as an entry in `servers`.
+- `server` lists tools in two settings. Installing the pack adds these names to the server of
+  each account of the slot. It never changes any other setting of that server.
+  - `gated` lists the tools that wait for a person's approval. For example,
+    `gated: [GMAIL_SEND_*]`.
+  - `except` lists the tools that the agent doesn't see. For example, `except: [COMPOSIO_*]`.
+
+  A server without a `gated` setting already holds back each tool that isn't marked read-only.
+  The installer refuses a pack whose `server` lists any other setting.
 
 Each account becomes an MCP server and a credential, both with the account's name. An account is
 connected the first time an agent's call needs it. That call waits for you to sign in through a
