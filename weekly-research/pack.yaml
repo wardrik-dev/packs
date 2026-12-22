@@ -1,7 +1,7 @@
 name: weekly-research
-version: 0.1.0
+version: 0.2.0
 summary: Researches one question a week about your field, and keeps a short page of what holds true.
-wardrik: 0.1.0-rc.34
+wardrik: 0.1.16
 
 inputs:
   - name: field

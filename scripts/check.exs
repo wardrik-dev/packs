@@ -14,8 +14,9 @@ defmodule Check do
   @placeholder ~r/\{\{\s*([a-z0-9_.-]+)\s*\}\}/
   @builtins ["timezone", "org"]
   @top_keys ~w(name version summary wardrik inputs needs first_ask)
-  @needs_keys ~w(secrets accounts harnesses config)
-  @config_keys ~w(mcp rest oauth checkouts roles bindings notify workspace)
+  @needs_keys ~w(secrets accounts servers apis computers notify_targets local)
+  @local_keys ~w(harnesses checkouts roles bindings workspace)
+  @account_keys ~w(about app many server)
   @agent_keys_left_out ~w(model owner org channels)
   @sections [
     "What it does",
@@ -126,9 +127,9 @@ defmodule Check do
 
   defp check_needs(%{name: name, manifest: manifest}) do
     needs = Map.get(manifest, "needs", %{})
-    config = Map.get(needs, "config", %{})
+    local = Map.get(needs, "local", %{})
     unknown_needs = needs |> Map.keys() |> Enum.reject(&(&1 in @needs_keys))
-    unknown_config = config |> Map.keys() |> Enum.reject(&(&1 in @config_keys))
+    unknown_local = local |> Map.keys() |> Enum.reject(&(&1 in @local_keys))
 
     secrets =
       needs
@@ -138,10 +139,21 @@ defmodule Check do
 
     [
       unless(unknown_needs == [], do: "#{name}/pack.yaml: unknown needs #{Enum.join(unknown_needs, ", ")}"),
-      unless(unknown_config == [], do: "#{name}/pack.yaml: config can't set #{Enum.join(unknown_config, ", ")}")
-      | secrets
+      unless(unknown_local == [], do: "#{name}/pack.yaml: local can't set #{Enum.join(unknown_local, ", ")}")
+      | secrets ++ check_accounts(name, Map.get(needs, "accounts", %{}))
     ]
     |> Enum.reject(&is_nil/1)
+  end
+
+  defp check_accounts(name, accounts) do
+    Enum.flat_map(accounts, fn {slot, account} ->
+      unknown = account |> Map.keys() |> Enum.reject(&(&1 in @account_keys))
+
+      [
+        unless(is_binary(account["app"]), do: "#{name}/pack.yaml: account #{slot} names its app"),
+        unless(unknown == [], do: "#{name}/pack.yaml: account #{slot} can't set #{Enum.join(unknown, ", ")}")
+      ]
+    end)
   end
 
   defp read_agents(dir) do
@@ -178,7 +190,7 @@ defmodule Check do
 
   defp read_notify_targets(manifest) do
     manifest
-    |> get_in(["needs", "config", "notify", "targets"])
+    |> get_in(["needs", "notify_targets"])
     |> Kernel.||(%{})
     |> Map.keys()
   end
@@ -211,7 +223,7 @@ defmodule Check do
       |> Enum.flat_map(&read_route_targets/1)
       |> Enum.reject(&(&1 in targets))
 
-    unless unknown == [], do: "#{file}: notify only to targets the pack's config declares, not #{Enum.join(unknown, ", ")}"
+    unless unknown == [], do: "#{file}: notify only to targets the pack's notify_targets declares, not #{Enum.join(unknown, ", ")}"
   end
 
   defp read_route_targets(%{"to" => to}), do: List.wrap(to)

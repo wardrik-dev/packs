@@ -9,7 +9,7 @@ before anything a person would want to see first.
 
 ## Write a pack
 
-1. Start from an agent you run. `rik pack AGENT` writes its files, or copy them by hand.
+1. Start from an agent you run, and copy its files.
 2. Lay the pack out as [FORMAT.md](FORMAT.md) says, in a folder named after the pack.
 3. Replace everything about you with inputs: names, repositories, time zones, calendars.
 4. Write its README with these sections: What you need, What it does, What it does without
@@ -48,5 +48,5 @@ and its limits.
 ## Change a pack
 
 Raise `version` in `pack.yaml`: the patch for wording, the minor for new behaviour, and the major
-when a tool newly runs without asking or an input changes. `rik update` shows people what changed
-before it applies, so say it plainly in the pull request.
+when a tool newly runs without asking or an input changes. Say what changed plainly in the pull
+request.

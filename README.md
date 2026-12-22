@@ -26,8 +26,7 @@ do, and their budget.
 ## Install a pack
 
 `rik install NAME` shows what the pack's agents may do, asks for the pack's inputs and secrets,
-connects its accounts, and starts its agents. `rik update NAME` shows what a new version changes
-before it applies. See [FORMAT.md](FORMAT.md#what-rik-does).
+and starts its agents. Its accounts are connected the first time an agent needs one. See [FORMAT.md](FORMAT.md#what-the-installer-does).
 
 Until your `rik` has `install`, install a pack by hand:
 
