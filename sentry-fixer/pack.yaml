@@ -1,0 +1,57 @@
+name: sentry-fixer
+version: 0.1.0
+summary: Fixes each new Sentry issue on a computer of its own, and opens a pull request when you approve it in Slack.
+wardrik: 0.1.17
+
+inputs:
+  - name: owner
+    ask: The GitHub owner of the repository, a user or an organization.
+    example: acme
+  - name: repo
+    ask: The repository's name.
+    example: widgets
+  - name: room
+    ask: The Slack channel where the agent reports each issue and asks you to approve each pull request.
+    example: "#eng"
+  - name: image
+    ask: The container image that the agent's computer starts from. It needs git.
+    default: node:24-bookworm
+  - name: install
+    ask: The command that installs the repository's dependencies, run in the repository.
+    example: npm ci
+  - name: test
+    ask: The command that runs one test file, with FILE where the file goes.
+    example: npx vitest run FILE
+
+needs:
+  secrets:
+    - name: SENTRY_CLIENT_SECRET
+      for: signing_secret
+      ask: The Client Secret of your Sentry internal integration. Sentry signs each webhook with it.
+  accounts:
+    sentry:
+      about: The Sentry account the agent reads issues and events with.
+      app: sentry
+      server:
+        except: [SENTRY_ADD_*, SENTRY_BULK_*, SENTRY_CREATE_*, SENTRY_DELETE_*, SENTRY_DISABLE_*, SENTRY_INGEST_*, SENTRY_MANAGE_*, SENTRY_MODIFY_*, SENTRY_MUTATE_*, SENTRY_PATCH_*, SENTRY_POST_*, SENTRY_SAVE_*, SENTRY_START_*, SENTRY_SUBMIT_*, SENTRY_SWITCH_*, SENTRY_TOGGLE_*, SENTRY_UPDATE_*, SENTRY_UPLOAD_*, SENTRY_VALIDATE_*]
+    github:
+      about: The GitHub account the agent reads, pushes branches and opens pull requests as.
+      app: github
+      server:
+        gated: [create_*, update_*, merge_*, delete_*, push_*, add_*]
+  computers:
+    fixer:
+      image: "{{image}}"
+      setup:
+        - git config --system credential.https://github.com.helper '!f() { echo username=x-access-token; echo "password=$GH_TOKEN"; }; f'
+        - git config --system user.name sentry-fixer
+        - git config --system user.email sentry-fixer@users.noreply.github.com
+      cpus: 2
+      memory_gb: 4
+      secrets:
+        - name: GH_TOKEN
+          credential: github
+
+first_ask:
+  agent: sentry-fixer
+  message: Introduce yourself in two lines, and say what you'll do with each new Sentry issue.

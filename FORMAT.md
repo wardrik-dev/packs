@@ -142,7 +142,8 @@ Write agent files in the format the daemon reads, and follow these rules:
 - Leave out `model`, `owner`, `org` and `channels`. You set these yourself, and the `defaults` in
   your `config.yaml` apply to them.
 - Leave out `notify`, unless the agent notifies a target that the pack declares in
-  `notify_targets`. For example, when one agent of the pack reports to another.
+  `notify_targets`, or a Slack room that you give as an input. For example, when one agent of the
+  pack reports to another, or `notify: {to: ["slack:{{room}}"], on: [finished]}`.
 - Set `policy` to the name of a policy in the pack's `policies/` folder. Don't write rules inside
   the agent file.
 - Set the `timezone` of every trigger to `{{timezone}}`.
