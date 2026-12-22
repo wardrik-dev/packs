@@ -6,11 +6,12 @@ policy: ci-fixer
 timeout: 3600
 max_iterations: 60
 triggers:
-  # GitHub › Settings › Webhooks: the payload URL from `wardrik trigger ls ci-fixer`, content type
-  # application/json, events: Workflow runs. Only failed runs ask it.
   - name: ci
     webhook:
       secret: "${CI_HOOK_SECRET}"
+      verify: hmac
+      header: X-Hub-Signature-256
+      prefix: sha256=
       when: "action = completed, workflow_run.conclusion = failure"
     prompt: A GitHub workflow_run event for a failed run is below.
 ---

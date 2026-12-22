@@ -4,6 +4,9 @@ Fixes each new Sentry issue in your GitHub repository. For each issue, the agent
 fixes it on a computer of its own, and proves the fix with a test. Then it asks you in Slack to
 approve a pull request. You review and merge the pull request.
 
+The pack assumes a private repository whose team you trust. The agent runs commands on its
+computer without asking, with a token that can push to the repository.
+
 ```sh
 rik pack install sentry-fixer
 ```

@@ -1,7 +1,7 @@
 name: ci-fixer
-version: 0.2.1
+version: 0.2.2
 summary: Explains each failed CI run on your GitHub repository, and fixes small ones on a branch for you to push.
-wardrik: 0.1.16
+wardrik: 0.1.17
 
 inputs:
   - name: owner
@@ -20,7 +20,8 @@ inputs:
 needs:
   secrets:
     - name: CI_HOOK_SECRET
-      generate: true
+      for: signing_secret
+      ask: A random secret that you also give GitHub as the webhook's Secret. For example, the output of openssl rand -hex 32.
   accounts:
     github:
       about: The GitHub account the agent reads and works as.
@@ -42,4 +43,4 @@ needs:
 
 first_ask:
   agent: ci-fixer
-  message: Say the webhook to add, from your ci trigger, and what you'll do with a failed run.
+  message: Introduce yourself in two lines, and say what you'll do with each failed run.
