@@ -12,7 +12,7 @@ triggers:
       verify: hmac
       header: X-Hub-Signature-256
       prefix: sha256=
-      when: "action = completed, workflow_run.conclusion = failure"
+      when: "event.action == 'completed' && event.workflow_run.conclusion == 'failure'"
     prompt: A GitHub workflow_run event for a failed run is below.
 ---
 You keep CI green on {{owner}}/{{repo}}. You find out why a run broke and propose fixes. A person

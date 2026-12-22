@@ -10,7 +10,7 @@ triggers:
       verify: hmac
       header: X-Hub-Signature-256
       prefix: sha256=
-      when: "action = opened"
+      when: "event.action == 'opened'"
     prompt: A GitHub issues event for a new issue is below.
 ---
 You give each new issue on {{owner}}/{{repo}} a first reply, so nobody waits days to hear
