@@ -1,0 +1,30 @@
+allow:
+  - "fixer/*"
+  - "sentry/SENTRY_GET_*"
+  - "sentry/SENTRY_FETCH_*"
+  - "sentry/SENTRY_LIST_*"
+  - "sentry/SENTRY_RETRIEVE_*"
+  - "sentry/SENTRY_QUERY_*"
+  - write_file(MEMORY.md)
+  - edit_file(MEMORY.md)
+allow_after:
+  outside:
+    - "fixer/*"
+    - "sentry/SENTRY_GET_*"
+    - "sentry/SENTRY_FETCH_*"
+    - "sentry/SENTRY_LIST_*"
+    - "sentry/SENTRY_RETRIEVE_*"
+    - "sentry/SENTRY_QUERY_*"
+    - write_file(MEMORY.md)
+    - edit_file(MEMORY.md)
+ask:
+  github/create_pull_request: This opens a pull request with the fix, for a person to review.
+  github/add_*: This comments on GitHub.
+deny:
+  "fixer/run(command = *--force*)": Nothing is force-pushed.
+  "fixer/run(command = *push*+*)": Nothing is force-pushed.
+  "fixer/run(command = *--delete*)": Nothing is deleted on GitHub.
+  github/merge_*: A person merges.
+  github/delete_*: Nothing is deleted.
+default: {read_only: allow, else: ask}
+budget: {tokens: 3000000, per: day, on_exhausted: deny}

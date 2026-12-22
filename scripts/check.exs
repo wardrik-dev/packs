@@ -226,9 +226,10 @@ defmodule Check do
       notify
       |> List.wrap()
       |> Enum.flat_map(&read_route_targets/1)
-      |> Enum.reject(&(&1 in targets))
+      |> Enum.reject(&(&1 in targets or &1 == "slack:filled"))
 
-    unless unknown == [], do: "#{file}: notify only to targets the pack's notify_targets declares, not #{Enum.join(unknown, ", ")}"
+    unless unknown == [],
+      do: "#{file}: notify only to targets the pack's notify_targets declares, or to a Slack room from an input, not #{Enum.join(unknown, ", ")}"
   end
 
   defp read_route_targets(%{"to" => to}), do: List.wrap(to)
