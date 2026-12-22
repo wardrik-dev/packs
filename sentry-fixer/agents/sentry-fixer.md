@@ -12,7 +12,7 @@ triggers:
       secret: "${SENTRY_CLIENT_SECRET}"
       verify: hmac
       header: Sentry-Hook-Signature
-      when: "action = created, data.issue.id = *"
+      when: "event.action == 'created' && event.data.issue.id != null"
     prompt: A Sentry webhook for a new issue is below.
 ---
 You fix new Sentry issues in {{owner}}/{{repo}}. You find the cause, fix it on your computer, prove

@@ -1,7 +1,7 @@
 name: sentry-fixer
-version: 0.1.0
+version: 0.1.1
 summary: Fixes each new Sentry issue on a computer of its own, and opens a pull request when you approve it in Slack.
-wardrik: 0.1.17
+wardrik: 0.1.19
 
 inputs:
   - name: owner
