@@ -10,10 +10,10 @@ rik install ci-fixer
 ## What you need
 
 - The `claude` harness in your `config.yaml`. See
-  [Harnesses](https://docs.wardrik.dev/build/harnesses/).
+  [Harnesses](https://docs.wardrik.tech/build/harnesses/).
 - A checkout of the repository on this machine. The pack adds it to `checkouts`.
 - A GitHub credential named `github`, from an OAuth app or a token. See
-  [Accounts](https://docs.wardrik.dev/build/accounts/).
+  [Accounts](https://docs.wardrik.tech/build/accounts/).
 - A webhook on the repository, for workflow runs. After install, the agent says its URL.
 
 ## What it does

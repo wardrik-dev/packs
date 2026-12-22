@@ -1,9 +1,13 @@
 # Contributing
 
-Packs and brokers are welcome. A good pack does one job well, runs on its own, stays quiet when
-there's nothing to say, and asks before anything a person would want to see first.
+The packs here are curated: the Wardrik team writes and reviews each one. To suggest a pack, or a
+change to one, open an issue that says what it would do and what it would need. Pull requests that
+fix a pack are welcome.
 
-## Add a pack
+A good pack does one job well, runs on its own, stays quiet when there's nothing to say, and asks
+before anything a person would want to see first.
+
+## Write a pack
 
 1. Start from an agent you run. `rik pack AGENT` writes its files, or copy them by hand.
 2. Lay the pack out as [FORMAT.md](FORMAT.md) says, in a folder named after the pack.
@@ -34,7 +38,7 @@ there's nothing to say, and asks before anything a person would want to see firs
 - **Tool names it relies on.** A policy that names a server's tools says which, in the README, so
   a rename upstream is easy to spot.
 
-## Add a broker
+## Write a broker
 
 A broker answers Wardrik's signed credential requests. See
 [Wardrik.Credentials.Broker](https://hexdocs.pm/wardrik/Wardrik.Credentials.Broker.html) for the

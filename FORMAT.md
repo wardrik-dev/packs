@@ -13,8 +13,8 @@ release-watch/
 ```
 
 The agent and policy files are the files the daemon reads from `~/.config/wardrik`. See
-[Agent files](https://docs.wardrik.dev/reference/agent-files/) and
-[Policies](https://docs.wardrik.dev/reference/policies/). A pack only adds `pack.yaml`, the
+[Agent files](https://docs.wardrik.tech/reference/agent-files/) and
+[Policies](https://docs.wardrik.tech/reference/policies/). A pack only adds `pack.yaml`, the
 `files/` folder and a few placeholders.
 
 ## pack.yaml

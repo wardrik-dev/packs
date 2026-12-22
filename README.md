@@ -1,6 +1,6 @@
 # Wardrik packs
 
-Agents you can install on your own [Wardrik](https://docs.wardrik.dev) daemon, ready to run. Each
+Agents you can install on your own [Wardrik](https://docs.wardrik.tech) daemon, ready to run. Each
 pack says what its agents may do without asking before you install it, and they still answer to
 you after.
 
@@ -45,10 +45,9 @@ Until your `rik` has `install`, install a pack by hand:
 accounts connected elsewhere. They run beside your daemon. See
 [brokers/composio](brokers/composio/).
 
-## Make a pack
+## Suggest a pack
 
-`rik pack AGENT` writes a pack from an agent you have. To share it, open a pull request. See
-[CONTRIBUTING.md](CONTRIBUTING.md).
+The packs here are curated. To suggest one, open an issue. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

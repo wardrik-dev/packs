@@ -11,7 +11,7 @@ rik install issue-replies
 ## What you need
 
 - A GitHub credential named `github`, from an OAuth app or a token. See
-  [Accounts](https://docs.wardrik.dev/build/accounts/).
+  [Accounts](https://docs.wardrik.tech/build/accounts/).
 - A webhook on the repository. After install, the agent says its URL.
 - A TypeSafe API key for the judge. Without one, every comment asks you first.
 
