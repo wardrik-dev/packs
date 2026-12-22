@@ -4,11 +4,12 @@ tools: [github/*, files]
 context: [PROJECT.md]
 policy: issue-replies
 triggers:
-  # GitHub › Settings › Webhooks: the payload URL from `wardrik trigger ls issue-replies`, content
-  # type application/json, events: Issues. Only opened issues ask it.
   - name: issues
     webhook:
       secret: "${ISSUES_HOOK_SECRET}"
+      verify: hmac
+      header: X-Hub-Signature-256
+      prefix: sha256=
       when: "action = opened"
     prompt: A GitHub issues event for a new issue is below.
 ---
