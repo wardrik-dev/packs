@@ -5,7 +5,7 @@ pack says what its agents may do without asking before you install it, and they 
 you after.
 
 ```sh
-rik install release-watch
+rik pack install release-watch
 ```
 
 ## Packs
@@ -25,10 +25,11 @@ do, and their budget.
 
 ## Install a pack
 
-`rik install NAME` shows what the pack's agents may do, asks for the pack's inputs and secrets,
-and starts its agents. Its accounts are connected the first time an agent needs one. See [FORMAT.md](FORMAT.md#what-the-installer-does).
+`rik pack install NAME` shows what the pack's agents may do, asks you for the pack's inputs and
+secrets, and starts its agents. Each account is connected the first time an agent needs it. See
+[FORMAT.md](FORMAT.md#what-the-installer-does).
 
-Until your `rik` has `install`, install a pack by hand:
+Until your `rik` has `pack install`, install a pack by hand:
 
 1. Copy the pack's `agents/` and `policies/` into `~/.config/wardrik/`.
 2. Replace each `{{name}}` with your answer to the input of that name in `pack.yaml`.

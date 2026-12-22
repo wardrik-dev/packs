@@ -1,5 +1,5 @@
 name: ci-fixer
-version: 0.2.0
+version: 0.2.1
 summary: Explains each failed CI run on your GitHub repository, and fixes small ones on a branch for you to push.
 wardrik: 0.1.16
 
@@ -21,11 +21,12 @@ needs:
   secrets:
     - name: CI_HOOK_SECRET
       generate: true
-  servers:
+  accounts:
     github:
-      url: https://api.githubcopilot.com/mcp/
-      credential: github
-      gated: [create_*, update_*, merge_*, delete_*, push_*, add_*]
+      about: The GitHub account the agent reads and works as.
+      app: github
+      server:
+        gated: [create_*, update_*, merge_*, delete_*, push_*, add_*]
   apis:
     github_actions:
       openapi: https://raw.githubusercontent.com/github/rest-api-description/main/descriptions/api.github.com/api.github.com.json

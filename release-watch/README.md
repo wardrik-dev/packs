@@ -6,7 +6,7 @@ changes, deprecations, security fixes and features you could use. Quiet when not
 It needs no accounts or keys. GitHub's release feeds are public.
 
 ```sh
-rik install release-watch
+rik pack install release-watch
 ```
 
 ## What it does

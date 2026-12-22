@@ -5,13 +5,12 @@ questions from your docs, and asks for what a bug report is missing. A judge hol
 want to see first.
 
 ```sh
-rik install issue-replies
+rik pack install issue-replies
 ```
 
 ## What you need
 
-- A GitHub credential named `github`, from an OAuth app or a token. See
-  [Accounts](https://docs.wardrik.tech/build/accounts/).
+- A GitHub account. The installer connects it the first time the agent needs it.
 - A webhook on the repository. After install, the agent says its URL.
 - A TypeSafe API key for the judge. Without one, every comment asks you first.
 
