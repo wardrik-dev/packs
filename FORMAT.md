@@ -1,24 +1,24 @@
 # Pack format
 
-A pack is a folder at the top of this repository with a `pack.yaml` in it. The folder's name is
-the pack's name, and the name `rik install` takes.
+A pack is a folder at the top of this repository with a `pack.yaml` file in it. The folder's name
+is the pack's name. You give that name to `rik install`.
 
 ```
 release-watch/
   pack.yaml                    what the pack is, what it asks you, and what it needs
   README.md                    what it does and what it may do without asking
-  agents/release-watch.md      agent files, as the daemon reads them
-  policies/release-watch.yaml  policies, as the daemon reads them
-  files/release-watch/         files copied into that agent's workspace
+  agents/release-watch.md      agent files, in the format the daemon reads
+  policies/release-watch.yaml  policies, in the format the daemon reads
+  files/release-watch/         files that the installer copies into that agent's workspace
 ```
 
-The agent and policy files are the files the daemon reads from `~/.config/wardrik`. See
-[Agent files](https://docs.wardrik.tech/reference/agent-files/) and
-[Policies](https://docs.wardrik.tech/reference/policies/). A pack only adds `pack.yaml`, the
-`files/` folder and a few placeholders.
+The agent files and policy files have the same format as the files the daemon reads from
+`~/.config/wardrik`. See [Agent files](https://docs.wardrik.tech/reference/agent-files/) and
+[Policies](https://docs.wardrik.tech/reference/policies/). A pack adds only three things to them:
+`pack.yaml`, the `files/` folder, and placeholders.
 
-The installer saves each part through Wardrik's operations, so the same pack installs on a
-self-hosted daemon with `rik install` and on Wardrik Cloud.
+The installer saves each part of a pack through Wardrik's operations. Because of this, the same
+pack installs on a self-hosted daemon with `rik install` and on Wardrik Cloud.
 
 ## pack.yaml
 
@@ -52,123 +52,137 @@ first_ask:
 
 | Key | Required | Description |
 | --- | --- | --- |
-| `name` | yes | the folder's name: lower-case letters, digits and `-` |
-| `version` | yes | the pack's version, as `MAJOR.MINOR.PATCH` |
-| `summary` | yes | one sentence, at most 120 characters, saying what the pack does for you |
-| `wardrik` | yes | the oldest Wardrik version the pack works with |
-| `inputs` | no | questions the installer asks, filled into the pack's files |
-| `needs` | no | what the pack saves in your deployment besides its agents and policies |
-| `first_ask` | no | a message sent to one of the pack's agents once, after install |
+| `name` | yes | The folder's name. It uses lower-case letters, digits and `-`. |
+| `version` | yes | The pack's version, written as `MAJOR.MINOR.PATCH`. |
+| `summary` | yes | One sentence of at most 120 characters that says what the pack does for you. |
+| `wardrik` | yes | The oldest Wardrik version that the pack works with. |
+| `inputs` | no | The questions that the installer asks you. The installer puts your answers into the pack's files. |
+| `needs` | no | What the installer saves in your deployment, in addition to the pack's agents and policies. |
+| `first_ask` | no | A message that the installer sends to one of the pack's agents, once, after the install. |
 
 ### inputs
 
-Each input has a `name`, an `ask`, and either an `example` or a `default`. Answers are text.
-`{{name}}` in `pack.yaml`, an agent file, a policy or a file under `files/` is replaced by the
-answer.
+Each input has a `name`, an `ask`, and either an `example` or a `default`. Every answer is text.
+The installer replaces each `{{name}}` in `pack.yaml`, the agent files, the policies and the files
+under `files/` with your answer to the input of that name.
 
-Two names are filled without asking, and can be changed at install:
+The installer fills two names without asking. You can change both at install:
 
-- `{{timezone}}`: your IANA time zone, such as `America/Los_Angeles`.
-- `{{org}}`: the org the pack is installed in.
+- `{{timezone}}` is your IANA time zone. For example, `America/Los_Angeles`.
+- `{{org}}` is the org that you install the pack in.
 
 ### needs
 
-Each key under `needs` except `accounts` and `local` lists the input of one Wardrik operation. The
-installer runs that operation for each entry, under the owner you install the pack for. Write each
-entry as the operation's request body. The API reference lists every field.
+Each key under `needs`, other than `accounts` and `local`, lists inputs for one Wardrik operation.
+For each entry, the installer runs that operation under the owner that you install the pack for.
+Write each entry in the same shape as the operation's request body. The API reference lists every
+field.
 
 | Key | Operation | What each entry is |
 | --- | --- | --- |
-| `secrets` | `secrets.put` | a secret by name. The installer asks for its value and seals it in the vault. `generate: true` makes a random value, as for a webhook secret. `for` names the credential field it fills. |
-| `servers` | `servers.put` | an MCP server, by name |
-| `apis` | `apis.put` | a REST API from its OpenAPI description, by name |
-| `computers` | `computers.put` | a computer template, by name. Agents get its tools by listing its name in `tools`. |
-| `notify_targets` | `notify_targets.put` | a notify target, by name, as when one agent of the pack reports to another |
-| `accounts` | | accounts to connect, by slot. See [Accounts](#accounts). |
-| `local` | | settings that only a self-hosted daemon's `config.yaml` holds. See [local](#local). |
+| `secrets` | `secrets.put` | A secret, by name. The installer asks you for its value and seals the value in the vault. With `generate: true`, the installer makes a random value instead. For example, a webhook secret. `for` names the credential field that the secret fills. |
+| `servers` | `servers.put` | An MCP server, by name. |
+| `apis` | `apis.put` | A REST API, read from its OpenAPI description, by name. |
+| `computers` | `computers.put` | A computer template, by name. An agent gets the computer's tools when its `tools` list includes the computer's name. |
+| `notify_targets` | `notify_targets.put` | A notify target, by name. For example, a target that lets one agent of the pack report to another. |
+| `accounts` | | The accounts to connect, by slot. See [Accounts](#accounts). |
+| `local` | | Settings that only the `config.yaml` file of a self-hosted daemon can hold. See [local](#local). |
 
-An entry that already exists under that owner with the same name is kept as it is. The installer
-shows each one it keeps.
+If the owner already has an entry of the same kind with the same name, the installer keeps the
+existing entry and doesn't change it. The installer tells you about each entry that it keeps.
 
 ### Accounts
 
-A slot is one kind of account, such as `mail`. The installer connects one account for each slot,
-or as many as you like when `many` is `true`, and names each one: `mail_work`, `mail_personal`.
+A slot is one kind of account. For example, `mail`. The installer connects one account for each
+slot. When `many` is `true`, you can connect as many accounts as you like for the slot. The
+installer gives each account a name, such as `mail_work` or `mail_personal`.
 
-- `app` names the app to connect, such as `gmail` or `sentry`. Your deployment's broker connects
-  it. The pack doesn't name the broker.
-- `server` holds the MCP server settings that every account of the slot gets, as in `servers`.
+- `app` names the app to connect. For example, `gmail` or `sentry`. Your deployment's broker
+  connects the app. The pack doesn't name the broker.
+- `server` holds MCP server settings. Every account of the slot gets these settings. They have the
+  same format as an entry in `servers`.
 
-Each account becomes an MCP server and a credential of the same name. An account is connected the
-first time an agent's call needs it: the call waits on a sign-in link, and carries on once you sign
-in.
+Each account becomes an MCP server and a credential, both with the account's name. An account is
+connected the first time an agent's call needs it. That call waits for you to sign in through a
+link, and then it continues.
 
-In an agent file, `mail/*` in `tools` becomes one entry for each account: `mail_work/*`,
-`mail_personal/*`. `{{accounts.mail}}` becomes their names, joined with commas. Write policy
-patterns as `*/GMAIL_SEND_*`, so each one applies to every account.
+In an agent file, `mail/*` in the `tools` list becomes one entry for each account. For example,
+`mail_work/*` and `mail_personal/*`. `{{accounts.mail}}` becomes the names of the accounts,
+separated by commas. Write policy patterns such as `*/GMAIL_SEND_*`, so that each pattern applies
+to every account.
 
 ### local
 
-`local` holds settings that only a self-hosted daemon's `config.yaml` holds. The installer merges
-them into `config.yaml` and restarts the daemon. Wardrik Cloud can't install a pack with `local`.
+`local` holds settings that only the `config.yaml` file of a self-hosted daemon can hold.
+`rik install` adds these settings to `config.yaml` and restarts the daemon. The daemon's install
+operation and Wardrik Cloud don't install a pack that has `local`.
 
 | Key | Description |
 | --- | --- |
-| `harnesses` | coding harnesses the agents call, such as `claude`. Each must already be in your `config.yaml`, because its command is a path on your machine. |
-| `checkouts` | repositories checked out on your machine |
-| `roles`, `bindings` | roles the pack's agents need, and who has them |
-| `workspace` | shared workspaces between the pack's agents |
+| `harnesses` | The coding harnesses that the agents call. For example, `claude`. Each harness must already be in your `config.yaml`, because its command is a path on your machine. |
+| `checkouts` | Repositories that are checked out on your machine. |
+| `roles`, `bindings` | The roles that the pack's agents need, and the agents that get each role. |
+| `workspace` | Workspaces that the pack's agents share with each other. |
 
-An entry you already have is kept as you have it.
+If your `config.yaml` already has an entry with the same name, `rik install` keeps your entry.
 
 ## Agent files
 
-Write agent files as the daemon reads them, with these limits:
+Write agent files in the format the daemon reads, and follow these rules:
 
-- Leave out `model`, `owner`, `org` and `channels`. They are yours to set, and your
-  `config.yaml` `defaults` apply.
-- Leave out `notify`, except to a target the pack's own `notify_targets` declares, as when one
-  agent of the pack reports to another.
-- Name a policy from the pack's `policies/` folder. Don't write rules inline.
-- Use `{{timezone}}` for every trigger's `timezone`.
-- Reply with only `NO_REPLY` when there is nothing to say, so the agent stays quiet.
+- Leave out `model`, `owner`, `org` and `channels`. You set these yourself, and the `defaults` in
+  your `config.yaml` apply to them.
+- Leave out `notify`, unless the agent notifies a target that the pack declares in
+  `notify_targets`. For example, when one agent of the pack reports to another.
+- Set `policy` to the name of a policy in the pack's `policies/` folder. Don't write rules inside
+  the agent file.
+- Set the `timezone` of every trigger to `{{timezone}}`.
+- Tell the agent to reply with only `NO_REPLY` when there is nothing to say. The agent then stays
+  quiet.
 
-An agent is installed under its file's name. When a name is taken, `rik install release-watch --as
-deps` installs a one-agent pack's agent as `deps`, and `--prefix mine-` names every agent of a
-pack `mine-<name>`. Its policies, notify targets and `agent:NAME` entries in `local` are renamed
-to match.
+Each agent gets the name of its file. If an agent with that name already exists, choose another
+name with `rik install`:
+
+- `--as NAME` installs the agent of a one-agent pack under `NAME`. For example,
+  `rik install release-watch --as deps` installs the agent as `deps`.
+- `--prefix PREFIX` puts `PREFIX` before the name of every agent in the pack. For example,
+  `--prefix mine-` installs `release-watch` as `mine-release-watch`.
+
+With either option, `rik install` also renames the pack's policies, its notify targets, and the
+`agent:NAME` entries in `local` to match.
 
 ## Policies
 
 Every policy sets a `budget`. A policy's rules are the pack's promise about what its agents do
-without asking, so a reviewer reads them first.
+without asking you, so reviewers read the policies first.
 
 ## files/
 
-`files/AGENT/` is copied into that agent's workspace at install, as
-`wardrik agent files sync AGENT files/AGENT` does. An update never replaces a workspace file, since
-the agent may have changed it.
+The installer copies `files/AGENT/` into the workspace of the agent named `AGENT`. It does this in
+the same way as `wardrik agent files sync AGENT files/AGENT`.
 
 ## What the installer does
 
-`rik install NAME` on a self-hosted daemon and the install page on Wardrik Cloud do the same
-steps. First, the installer shows what the pack may do before anything changes:
+`rik install NAME` on a self-hosted daemon and the install page on Wardrik Cloud follow the same
+steps. Before anything changes, the installer shows you what the pack may do:
 
-- each agent's tools, and its triggers;
-- what runs without asking, what asks, and what is denied;
+- each agent's tools and triggers;
+- which calls run without asking, which calls ask you first, and which calls are denied;
 - each budget;
-- the secrets, accounts, servers, APIs, computers and `local` settings it needs.
+- the secrets, accounts, servers, APIs, computers and `local` settings that the pack needs.
 
-When you agree, the installer:
+When you agree, the installer does these steps in order:
 
-1. Asks the pack's inputs and secrets.
-2. Merges `local` into `config.yaml` and restarts the daemon, on a self-hosted daemon only.
-3. Saves its secrets, servers, APIs, computers and notify targets.
-4. Saves its policies.
-5. Creates its agents, and sets their triggers.
-6. Copies each agent's files into its workspace.
-7. Sends `first_ask`.
+1. It asks you the pack's inputs and secrets.
+2. On a self-hosted daemon only, it adds `local` to `config.yaml` and restarts the daemon.
+3. It saves the pack's secrets, servers, APIs, computers and notify targets.
+4. It saves the pack's policies.
+5. It creates the pack's agents and sets their triggers.
+6. It copies each agent's files into the agent's workspace.
+7. It sends `first_ask`.
 
-Accounts are connected later, the first time an agent's call needs one.
+The installer doesn't connect accounts during the install. It connects each account the first time
+an agent's call needs it.
 
-An install is a copy. A new version of the pack doesn't change agents you have installed.
+An install is a copy. When a new version of a pack comes out, the agents that you already installed
+don't change.
