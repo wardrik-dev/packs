@@ -1,7 +1,7 @@
 name: issue-replies
-version: 0.2.1
+version: 0.2.2
 summary: Answers each new issue on your GitHub repository within minutes, and holds any reply a judge doubts.
-wardrik: 0.1.16
+wardrik: 0.1.17
 
 inputs:
   - name: owner
@@ -17,7 +17,8 @@ inputs:
 needs:
   secrets:
     - name: ISSUES_HOOK_SECRET
-      generate: true
+      for: signing_secret
+      ask: A random secret that you also give GitHub as the webhook's Secret. For example, the output of openssl rand -hex 32.
     - name: TYPESAFE_API_KEY
       for: api_key
       ask: A TypeSafe API key, for the judge that checks each reply before it posts.
@@ -32,4 +33,4 @@ first_ask:
   agent: issue-replies
   message: >-
     Read the repository's README and docs, and write what you learn about where to send people
-    in PROJECT.md. Then say the webhook to add, from your issues trigger.
+    in PROJECT.md. Then say what you'll do with each new issue.
