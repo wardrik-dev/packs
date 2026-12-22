@@ -4,7 +4,7 @@ Explains each failed CI run on your GitHub repository within minutes. When the f
 clear, it makes it on a branch with Claude Code and tells you the branch. You push and merge.
 
 ```sh
-rik install ci-fixer
+rik pack install ci-fixer
 ```
 
 ## What you need
@@ -12,8 +12,7 @@ rik install ci-fixer
 - The `claude` harness in your `config.yaml`. See
   [Harnesses](https://docs.wardrik.tech/build/harnesses/).
 - A checkout of the repository on this machine. The pack adds it to `checkouts`.
-- A GitHub credential named `github`, from an OAuth app or a token. See
-  [Accounts](https://docs.wardrik.tech/build/accounts/).
+- A GitHub account. The installer connects it the first time the agent needs it.
 - A webhook on the repository, for workflow runs. After install, the agent says its URL.
 
 ## What it does

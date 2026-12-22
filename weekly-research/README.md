@@ -4,7 +4,7 @@ Researches one question a week about your field. It keeps dated notes with links
 under 60 lines of what holds true now. Quiet when nothing changed.
 
 ```sh
-rik install weekly-research
+rik pack install weekly-research
 ```
 
 ## What you need

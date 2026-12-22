@@ -1,7 +1,7 @@
 # Pack format
 
 A pack is a folder at the top of this repository with a `pack.yaml` file in it. The folder's name
-is the pack's name. You give that name to `rik install`.
+is the pack's name. You give that name to `rik pack install`.
 
 ```
 release-watch/
@@ -18,7 +18,7 @@ The agent files and policy files have the same format as the files the daemon re
 `pack.yaml`, the `files/` folder, and placeholders.
 
 The installer saves each part of a pack through Wardrik's operations. Because of this, the same
-pack installs on a self-hosted daemon with `rik install` and on Wardrik Cloud.
+pack installs on a self-hosted daemon with `rik pack install` and on Wardrik Cloud.
 
 ## pack.yaml
 
@@ -114,8 +114,10 @@ to every account.
 ### local
 
 `local` holds settings that only the `config.yaml` file of a self-hosted daemon can hold.
-`rik install` adds these settings to `config.yaml` and restarts the daemon. The daemon's install
-operation and Wardrik Cloud don't install a pack that has `local`.
+`rik pack install` adds these settings to `config.yaml` and restarts the daemon before it installs
+the rest of the pack. The install itself checks that each of these settings is in the daemon's
+running configuration, and stops before it saves anything if one is missing. Wardrik Cloud can't
+hold these settings, so a pack with `local` doesn't install on Wardrik Cloud.
 
 | Key | Description |
 | --- | --- |
@@ -124,7 +126,8 @@ operation and Wardrik Cloud don't install a pack that has `local`.
 | `roles`, `bindings` | The roles that the pack's agents need, and the agents that get each role. |
 | `workspace` | Workspaces that the pack's agents share with each other. |
 
-If your `config.yaml` already has an entry with the same name, `rik install` keeps your entry.
+If your `config.yaml` already has an entry with the same name, `rik pack install` keeps your
+entry.
 
 ## Agent files
 
@@ -141,15 +144,15 @@ Write agent files in the format the daemon reads, and follow these rules:
   quiet.
 
 Each agent gets the name of its file. If an agent with that name already exists, choose another
-name with `rik install`:
+name with `rik pack install`:
 
 - `--as NAME` installs the agent of a one-agent pack under `NAME`. For example,
-  `rik install release-watch --as deps` installs the agent as `deps`.
+  `rik pack install release-watch --as deps` installs the agent as `deps`.
 - `--prefix PREFIX` puts `PREFIX` before the name of every agent in the pack. For example,
   `--prefix mine-` installs `release-watch` as `mine-release-watch`.
 
-With either option, `rik install` also renames the pack's policies, its notify targets, and the
-`agent:NAME` entries in `local` to match.
+With either option, `rik pack install` also renames the pack's policies, its notify targets, and
+the `agent:NAME` entries in `local` to match.
 
 ## Policies
 
@@ -163,8 +166,8 @@ the same way as `wardrik agent files sync AGENT files/AGENT`.
 
 ## What the installer does
 
-`rik install NAME` on a self-hosted daemon and the install page on Wardrik Cloud follow the same
-steps. Before anything changes, the installer shows you what the pack may do:
+`rik pack install NAME` on a self-hosted daemon and the install page on Wardrik Cloud follow the
+same steps. Before anything changes, the installer shows you what the pack may do:
 
 - each agent's tools and triggers;
 - which calls run without asking, which calls ask you first, and which calls are denied;

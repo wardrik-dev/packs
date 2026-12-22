@@ -7,7 +7,7 @@ when everything is normal.
 It needs no accounts or keys.
 
 ```sh
-rik install ops-report
+rik pack install ops-report
 ```
 
 ## What it can read

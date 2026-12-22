@@ -4,7 +4,7 @@ Triages your Gmail inboxes each weekday morning. It answers routine mail in your
 what needs you, and lists what needs you today. Connect as many accounts as you like.
 
 ```sh
-rik install inbox-replies
+rik pack install inbox-replies
 ```
 
 ## What you need

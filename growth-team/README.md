@@ -4,7 +4,7 @@ A small marketing team for your business: a lead and three teammates. They watch
 work to win a search term, and draft a post each week. Nothing is published: drafts wait for you.
 
 ```sh
-rik install growth-team
+rik pack install growth-team
 ```
 
 ## What you need
