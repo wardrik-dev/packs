@@ -1,7 +1,7 @@
 name: issue-replies
-version: 0.1.0
+version: 0.2.0
 summary: Answers each new issue on your GitHub repository within minutes, and holds any reply a judge doubts.
-wardrik: 0.1.0-rc.34
+wardrik: 0.1.16
 
 inputs:
   - name: owner
@@ -21,12 +21,11 @@ needs:
     - name: TYPESAFE_API_KEY
       for: api_key
       ask: A TypeSafe API key, for the judge that checks each reply before it posts.
-  config:
-    mcp:
-      github:
-        url: https://api.githubcopilot.com/mcp/
-        credential: github
-        gated: [create_*, update_*, merge_*, delete_*, push_*, add_*]
+  servers:
+    github:
+      url: https://api.githubcopilot.com/mcp/
+      credential: github
+      gated: [create_*, update_*, merge_*, delete_*, push_*, add_*]
 
 first_ask:
   agent: issue-replies

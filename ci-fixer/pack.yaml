@@ -1,7 +1,7 @@
 name: ci-fixer
-version: 0.1.0
+version: 0.2.0
 summary: Explains each failed CI run on your GitHub repository, and fixes small ones on a branch for you to push.
-wardrik: 0.1.0-rc.34
+wardrik: 0.1.16
 
 inputs:
   - name: owner
@@ -18,26 +18,26 @@ inputs:
     example: mix test FILE
 
 needs:
-  harnesses: [claude]
   secrets:
     - name: CI_HOOK_SECRET
       generate: true
-  config:
+  servers:
+    github:
+      url: https://api.githubcopilot.com/mcp/
+      credential: github
+      gated: [create_*, update_*, merge_*, delete_*, push_*, add_*]
+  apis:
+    github_actions:
+      openapi: https://raw.githubusercontent.com/github/rest-api-description/main/descriptions/api.github.com/api.github.com.json
+      base_url: https://api.github.com
+      schemes: [{name: token, in: bearer}]
+      auth: [{scheme: token, credential: github}]
+      only: ["actions_list*", "actions_get*", "actions_download*", "actions_re_run*"]
+      max_result_bytes: 65536
+  local:
+    harnesses: [claude]
     checkouts:
       "{{repo}}": {path: "{{path}}", base: origin/main, fetch: true}
-    mcp:
-      github:
-        url: https://api.githubcopilot.com/mcp/
-        credential: github
-        gated: [create_*, update_*, merge_*, delete_*, push_*, add_*]
-    rest:
-      github_actions:
-        openapi: https://raw.githubusercontent.com/github/rest-api-description/main/descriptions/api.github.com/api.github.com.json
-        base_url: https://api.github.com
-        schemes: {token: bearer}
-        auth: {token: {credential: github}}
-        only: ["actions_list*", "actions_get*", "actions_download*", "actions_re_run*"]
-        max_result_bytes: 65536
 
 first_ask:
   agent: ci-fixer

@@ -1,7 +1,7 @@
 name: growth-team
-version: 0.1.0
+version: 0.2.0
 summary: A small marketing team for your business that researches, drafts and reports, and never publishes.
-wardrik: 0.1.0-rc.34
+wardrik: 0.1.16
 
 inputs:
   - name: business
@@ -25,10 +25,9 @@ needs:
     - name: BRAVE_API_KEY
       for: api_key
       ask: A Brave Search API key, for web_search.
-  config:
-    notify:
-      targets:
-        growth-reports: {agent: growth, conversation: reports}
+  notify_targets:
+    growth-reports: {agent: growth, conversation: reports}
+  local:
     workspace:
       shared:
         agent:competitor-watch: {write: [agent:growth]}

@@ -1,7 +1,7 @@
 name: inbox-replies
-version: 0.1.0
+version: 0.2.0
 summary: Triages your inboxes each weekday morning, and answers routine mail in your voice.
-wardrik: 0.1.0-rc.34
+wardrik: 0.1.16
 
 inputs:
   - name: name
@@ -22,8 +22,7 @@ needs:
     mail:
       about: A Gmail account the agent reads and replies from.
       many: true
-      broker: composio
-      toolkit: gmail
+      app: gmail
       server:
         except: ["COMPOSIO_*"]
         gated: [GMAIL_SEND_*, GMAIL_REPLY_TO_THREAD, GMAIL_REMOVE_LABEL, GMAIL_CREATE_LABEL]
