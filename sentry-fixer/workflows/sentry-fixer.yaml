@@ -1,0 +1,114 @@
+description: Fixes each new Sentry issue in {{owner}}/{{repo}}, has the fix reviewed, and opens a pull request when you approve it in Slack.
+concurrency: issue-${{ event.data.issue.id }}
+on:
+  webhook:
+    secret: ${SENTRY_CLIENT_SECRET}
+    verify: hmac
+    header: Sentry-Hook-Signature
+    when: event.action == 'created' && event.data.issue.id != null
+jobs:
+  triage:
+    steps:
+      - id: read
+        agent: sentry-fixer
+        prompt: |
+          Triage this new Sentry issue. Its webhook's issue is below, as JSON.
+
+          1. If MEMORY.md has the issue, or an issue with the same cause, it isn't fixable.
+          2. Read the issue, its latest event and its stack trace with the sentry tools.
+          3. Decide whether it is a bug in the code of {{owner}}/{{repo}} that you can fix. It isn't
+             when it comes from a third-party service, a browser extension, bad input that the code
+             already rejects, or the infrastructure.
+          4. Add the issue to MEMORY.md, with today's date, its cause, and whether you fix it.
+          5. Return the outputs with workflow_result.
+
+          ${{ toJSON(event.data.issue) }}
+        outputs:
+          fixable: {type: boolean}
+          short_id: {type: string, description: "The issue's short ID, such as WIDGETS-1A."}
+          link: {type: string, description: "The issue's link in Sentry."}
+          cause: {type: string, description: "The cause in two or three lines, or why you leave the issue."}
+    outputs:
+      fixable: ${{ steps.read.outputs.fixable }}
+      short_id: ${{ steps.read.outputs.short_id }}
+      link: ${{ steps.read.outputs.link }}
+      cause: ${{ steps.read.outputs.cause }}
+
+  fix:
+    needs: triage
+    if: needs.triage.outputs.fixable == 'true'
+    steps:
+      - id: fix
+        agent: sentry-fixer
+        prompt: |
+          Fix Sentry issue ${{ needs.triage.outputs.short_id }} (${{ needs.triage.outputs.link }}).
+          Its cause: ${{ needs.triage.outputs.cause }}
+
+          1. On your fixer computer, clone https://github.com/{{owner}}/{{repo}} into a new folder,
+             check out the branch sentry-fix/${{ needs.triage.outputs.short_id }}, and run
+             `{{install}}`. If the branch is on origin already, check it out and keep its commits.
+          2. Write a test that fails in the same way as the issue. Run it with `{{test}}`, with FILE
+             replaced by the test file, and keep the output that shows it failing.
+          3. Make the smallest change that fixes the cause. Run the test again, and keep the output
+             that shows it passing. Then run the tests of the files that you changed.
+          4. If the bug shows in a page and you have a fixer share tool, start the app, take a
+             screenshot of the fixed page, and share it.
+          5. Commit with a short, plain message, and push the branch to origin.
+          6. Return the outputs with workflow_result.
+
+          ${{ sent_back && format('A reviewer sent your fix back. Address this, push again, and return new outputs: {0}', sent_back.feedback) || '' }}
+        outputs:
+          branch: {type: string}
+          base: {type: string, description: "The repository's default branch."}
+          folder: {type: string, description: "The folder of the clone on your computer."}
+          title: {type: string, description: "The pull request's title, short and plain."}
+          body: {type: string, description: "The pull request's description in Markdown: the issue's link, the cause, what you changed, the test output before and after, and the screenshot link if you have one."}
+    outputs:
+      branch: ${{ steps.fix.outputs.branch }}
+      base: ${{ steps.fix.outputs.base }}
+      folder: ${{ steps.fix.outputs.folder }}
+      title: ${{ steps.fix.outputs.title }}
+      body: ${{ steps.fix.outputs.body }}
+
+  review:
+    needs: fix
+    steps:
+      - id: review
+        agent: sentry-fixer
+        prompt: |
+          Review a fix for Sentry issue ${{ needs.fix.outputs.title }} as a strict reviewer who
+          didn't write it. On your fixer computer, in ${{ needs.fix.outputs.folder }}, read
+          `git diff origin/${{ needs.fix.outputs.base }}...${{ needs.fix.outputs.branch }}` and run
+          its tests.
+
+          Approve only if all of these hold:
+          - A new test fails without the change and passes with it.
+          - The change fixes the cause, not only the symptom, and is as small as it can be.
+          - The diff changes nothing unrelated, holds no secrets, and the tests pass.
+
+          The pull request's description will be:
+          ${{ needs.fix.outputs.body }}
+
+          Return the outputs with workflow_result. When you ask for changes, say exactly what to
+          change.
+        outputs:
+          verdict: {type: string, enum: [approve, changes]}
+          notes: {type: string}
+    send-back:
+      to: fix
+      if: steps.review.outputs.verdict == 'changes'
+      feedback: ${{ steps.review.outputs.notes }}
+      max-iterations: 3
+
+  open:
+    needs: [fix, review]
+    steps:
+      - uses: tool/github/create_pull_request
+        agent: sentry-fixer
+        with:
+          owner: "{{owner}}"
+          repo: "{{repo}}"
+          head: ${{ needs.fix.outputs.branch }}
+          base: ${{ needs.fix.outputs.base }}
+          title: ${{ needs.fix.outputs.title }}
+          body: ${{ needs.fix.outputs.body }}

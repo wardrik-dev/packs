@@ -1,6 +1,6 @@
 name: sentry-fixer
-version: 0.1.1
-summary: Fixes each new Sentry issue on a computer of its own, and opens a pull request when you approve it in Slack.
+version: 0.2.0
+summary: Fixes each new Sentry issue on a computer of its own, reviews the fix, and opens a pull request you approve.
 wardrik: 0.1.19
 
 inputs:
@@ -11,7 +11,7 @@ inputs:
     ask: The repository's name.
     example: widgets
   - name: room
-    ask: The Slack channel where the agent reports each issue and asks you to approve each pull request.
+    ask: The Slack channel where the agent asks you to approve each pull request, and reports each failure.
     example: "#eng"
   - name: image
     ask: The container image that the agent's computer starts from. It needs git.
@@ -54,4 +54,4 @@ needs:
 
 first_ask:
   agent: sentry-fixer
-  message: Introduce yourself in two lines, and say what you'll do with each new Sentry issue.
+  message: Introduce yourself in two lines, and say what the sentry-fixer workflow has you do with each new Sentry issue.

@@ -11,7 +11,7 @@ defmodule Check do
   @root Path.expand("..", __DIR__)
   @name ~r/\A[a-z][a-z0-9-]*\z/
   @version ~r/\A\d+\.\d+\.\d+\z/
-  @placeholder ~r/\{\{\s*([a-z0-9_.-]+)\s*\}\}/
+  @placeholder ~r/(?<!\$)\{\{\s*([a-z0-9_.-]+)\s*\}\}/
   @builtins ["timezone", "org"]
   @top_keys ~w(name version summary wardrik inputs needs first_ask)
   @needs_keys ~w(secrets accounts servers apis computers notify_targets local)
@@ -81,6 +81,7 @@ defmodule Check do
       check_agents(pack),
       check_policies(pack),
       check_files(pack),
+      check_workflows(pack),
       check_placeholders(pack),
       check_secrets(pack),
       check_readme(pack),
@@ -269,6 +270,28 @@ defmodule Check do
     |> Enum.map(fn folder -> "#{name}/files/#{folder}: names no agent of the pack" end)
   end
 
+  defp check_workflows(%{dir: dir, name: name, agents: agents}) do
+    dir
+    |> Path.join("workflows/*.yaml")
+    |> Path.wildcard()
+    |> Enum.flat_map(&check_workflow(&1, "#{name}/workflows/#{Path.basename(&1)}", agents))
+  end
+
+  defp check_workflow(path, file, agents) do
+    case read_yaml(path, %{}) do
+      {:ok, %{"jobs" => %{} = jobs}} -> check_step_agents(jobs, file, agents)
+      {:ok, _workflow} -> ["#{file}: has no jobs"]
+      {:error, why} -> ["#{file}: #{why}"]
+    end
+  end
+
+  defp check_step_agents(jobs, file, agents) do
+    for {_id, %{"steps" => steps}} <- jobs,
+        %{"agent" => agent} <- steps,
+        not Map.has_key?(agents, agent),
+        do: "#{file}: its step's agent #{agent} isn't in agents/"
+  end
+
   defp check_placeholders(%{dir: dir, name: name, manifest: manifest}) do
     inputs = manifest |> Map.get("inputs", []) |> Enum.map(& &1["name"])
     slots = manifest |> get_in(["needs", "accounts"]) |> Kernel.||(%{}) |> Map.keys()
@@ -290,7 +313,7 @@ defmodule Check do
   end
 
   defp list_text_files(dir) do
-    ["pack.yaml", "agents/**/*", "policies/**/*", "files/**/*"]
+    ["pack.yaml", "agents/**/*", "policies/**/*", "workflows/**/*", "files/**/*"]
     |> Enum.flat_map(&Path.wildcard(Path.join(dir, &1)))
     |> Enum.filter(&File.regular?/1)
     |> Enum.map(&{Path.relative_to(&1, dir), &1})

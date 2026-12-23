@@ -9,12 +9,14 @@ release-watch/
   README.md                    what it does and what it may do without asking
   agents/release-watch.md      agent files, in the format the daemon reads
   policies/release-watch.yaml  policies, in the format the daemon reads
+  workflows/release-watch.yaml workflows, in the format the daemon reads
   files/release-watch/         files that the installer copies into that agent's workspace
 ```
 
 The agent files and policy files have the same format as the files the daemon reads from
 `~/.config/wardrik`. See [Agent files](https://docs.wardrik.tech/reference/agent-files/) and
-[Policies](https://docs.wardrik.tech/reference/policies/). A pack adds only three things to them:
+[Policies](https://docs.wardrik.tech/reference/policies/). Workflow files have the format of
+[Workflows](https://docs.wardrik.tech/build/workflows/). A pack adds only three things to them:
 `pack.yaml`, the `files/` folder, and placeholders.
 
 The installer saves each part of a pack through Wardrik's operations. Because of this, the same
@@ -166,6 +168,13 @@ the `agent:NAME` entries in `local` to match.
 Every policy sets a `budget`. A policy's rules are the pack's promise about what its agents do
 without asking you, so reviewers read the policies first.
 
+## Workflows
+
+Each file in `workflows/` is a workflow. The file's name is the workflow's name. A step's `agent`
+names an agent of the pack. With `--as` or `--prefix`, `rik pack install` renames the workflows and
+their steps' agents to match. Placeholders work in workflows too, and leave `${{ }}` expressions
+as they are.
+
 ## files/
 
 The installer copies `files/AGENT/` into the workspace of the agent named `AGENT`. It does this in
@@ -187,7 +196,7 @@ When you agree, the installer does these steps in order:
 2. On a self-hosted daemon only, it adds `local` to `config.yaml` and restarts the daemon.
 3. It saves the pack's secrets, servers, APIs, computers and notify targets.
 4. It saves the pack's policies.
-5. It creates the pack's agents and sets their triggers.
+5. It creates the pack's agents and sets their triggers, then saves the pack's workflows.
 6. It copies each agent's files into the agent's workspace.
 7. It sends `first_ask`.
 
