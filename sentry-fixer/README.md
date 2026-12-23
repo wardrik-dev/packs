@@ -1,8 +1,10 @@
 # sentry-fixer
 
-Fixes each new Sentry issue in your GitHub repository. For each issue, the agent finds the cause,
-fixes it on a computer of its own, and proves the fix with a test. Then it asks you in Slack to
-approve a pull request. You review and merge the pull request.
+Fixes each new Sentry issue in your GitHub repository. Each issue starts a run of the
+`sentry-fixer` workflow, whose jobs run in a fixed order: the agent triages the issue, fixes it on a
+computer of its own and proves the fix with a test, then reviews the fix as a strict reviewer and
+sends it back until it holds. Then the workflow asks you in Slack to approve a pull request. You
+review and merge the pull request.
 
 The pack assumes a private repository whose team you trust. The agent runs commands on its
 computer without asking, with a token that can push to the repository.
@@ -19,25 +21,31 @@ rik pack install sentry-fixer
 - Slack, connected to your deployment. See [Slack](https://docs.wardrik.tech/build/slack/).
 - A Sentry account and a GitHub account. The installer connects each one the first time the agent
   needs it.
-- A Sentry internal integration that sends issue webhooks to the agent:
+- A Sentry internal integration that sends issue webhooks to the workflow:
   1. In Sentry, open Settings, then Developer Settings, and create an internal integration.
-  2. Set its webhook URL to `BASE_URL/v1/hooks/AGENT_ID/issues`. `BASE_URL` is your deployment's
-     public address, and `wardrik agent show sentry-fixer` shows the agent's ID.
+  2. Set its webhook URL to `BASE_URL/v1/owners/OWNER/workflows/sentry-fixer/hook`. `BASE_URL`
+     is your deployment's public address, and `wardrik workflow ls` shows the workflow's owner.
   3. Give it read access to Issue & Event, and turn on webhooks for `issue`.
   4. Save it, and give its Client Secret to the installer as `SENTRY_CLIENT_SECRET`.
 
 ## What it does
 
-- Starts once for each new issue. Sentry signs each webhook, and the agent ignores a webhook that
-  it has already received.
-- Reads the issue, its latest event and its stack trace.
-- Leaves an issue alone when it isn't a bug in the repository's code, and says why.
-- On its computer, clones the repository into a branch named `sentry-fix/<issue short ID>`, writes
-  a test that fails in the same way as the issue, fixes the cause, and runs the tests.
-- Pushes the branch, and opens a pull request with the cause, the change, and the test output
-  before and after. When your deployment keeps media, it adds a screenshot of a fixed page.
-- Reports each issue, each pull request, and each failure in your Slack channel.
-- Keeps `MEMORY.md`: the issues that it handled, their causes, and their pull requests.
+- Starts one run for each new issue. Sentry signs each webhook, and a webhook that is sent twice
+  starts one run. The runs for one issue run one at a time.
+- **triage**: reads the issue, its latest event and its stack trace, and decides whether it is a
+  bug in the repository's code. The run ends there for an issue that isn't, or that `MEMORY.md`
+  already has.
+- **fix**: on its computer, clones the repository into a branch named
+  `sentry-fix/<issue short ID>`, writes a test that fails in the same way as the issue, fixes the
+  cause, runs the tests, and pushes the branch. When your deployment keeps media, it adds a
+  screenshot of a fixed page.
+- **review**: reads the change in a new conversation, and sends it back to **fix** with what to
+  change, up to three times in all.
+- **open**: opens the pull request with the cause, the change, and the test output before and
+  after, once you approve it in Slack.
+- Reports each failure in your Slack channel. The dashboard's Workflows page shows every run,
+  each job's outputs, and why the agent left an issue.
+- Keeps `MEMORY.md`: the issues that it triaged, their causes, and whether it fixed them.
 
 ## What it does without asking
 
@@ -58,7 +66,8 @@ the token. Connect a GitHub account whose token reaches only this repository.
 
 ## What it asks first
 
-- Opening a pull request. You approve it in Slack.
+- Opening a pull request. You approve it in Slack. The workflow opens it with the agent's
+  GitHub tool, and the agent's policy asks you first, as it would for the agent itself.
 - Commenting on GitHub, and anything else that changes GitHub.
 
 ## What it never does
