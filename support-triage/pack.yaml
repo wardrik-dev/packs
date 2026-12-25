@@ -1,0 +1,42 @@
+name: support-triage
+version: 0.1.0
+summary: Works your Zendesk queue during business hours, answers what your help center covers, and routes refunds to a lead.
+wardrik: 0.1.19
+
+inputs:
+  - name: company
+    ask: Your company's name, as the agent signs replies.
+    example: Acme
+  - name: lead
+    ask: The name of the support lead who approves refunds and takes escalations.
+    example: Maria
+  - name: room
+    ask: The Slack channel where the agent tells your lead about escalations and refunds.
+    example: "#support-leads"
+  - name: refund_days
+    ask: How many days after a purchase your refund policy allows a refund.
+    default: "30"
+
+needs:
+  secrets:
+    - name: TYPESAFE_API_KEY
+      for: api_key
+      ask: A TypeSafe API key, for the judge that checks each public reply before it sends.
+  accounts:
+    helpdesk:
+      about: The Zendesk account whose tickets the agent works.
+      app: zendesk
+      server:
+        except: ["COMPOSIO_*", ZENDESK_DELETE_*]
+    payments:
+      about: The Stripe account the agent reads charges from and proposes refunds in.
+      app: stripe
+      server:
+        except: ["COMPOSIO_*", STRIPE_DELETE_*]
+
+first_ask:
+  agent: support-triage
+  message: >-
+    Read your help center and the last two weeks of solved tickets, and write in PLAYBOOK.md the
+    common questions, the article that answers each one, and how {{lead}}'s team usually replies.
+    Then say what you'll do with each new ticket.

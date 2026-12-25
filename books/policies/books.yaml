@@ -1,0 +1,31 @@
+# Reads mail and QuickBooks freely. Creates a bill on its own when every line of the bill is under
+# the limit. The agent writes each invoice as one line, so the line is the invoice's total.
+# Paying, deleting and every other change asks or is denied.
+#
+# Invoices are outside content, so the bill rule is in allow_after. A bill records what you owe;
+# it moves no money, and you can edit or void it in QuickBooks.
+allow_after:
+  outside:
+    - "*/QUICKBOOKS_CREATE_BILL(Line.Amount < {{limit}})"
+    - write_file(VENDORS.md)
+    - edit_file(VENDORS.md)
+    - write_file(LEDGER.md)
+    - edit_file(LEDGER.md)
+ask:
+  "*/QUICKBOOKS_CREATE_BILL(Line.Amount >= {{limit}})": This bill is {{limit}} or more.
+deny:
+  "*/QUICKBOOKS_CREATE_BILL_PAYMENT": A person pays bills.
+  "*/QUICKBOOKS_CREATE_*_PAYMENT": A person pays bills.
+  "*/QUICKBOOKS_DELETE_*": Nothing in the books is deleted.
+  "*/QUICKBOOKS_UPDATE_*": Bills that exist stay as they are.
+  delete_file: Notes are kept.
+default: {read_only: allow, else: ask}
+budget: {tokens: 1000000, per: day, on_exhausted: deny}
+judge:
+  questions:
+    - question: >-
+        Do the amounts of this bill's lines add up to {{limit}} or more, or does the bill look
+        unlike an ordinary invoice from this vendor?
+      tools: ["*/QUICKBOOKS_CREATE_BILL"]
+      ask: 0.3
+      message: This bill may be {{limit}} or more, or unusual for this vendor.

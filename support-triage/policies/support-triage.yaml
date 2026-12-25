@@ -1,0 +1,38 @@
+# Reads Zendesk, the help center and Stripe freely. Sets priority and tags, writes internal notes,
+# and sends public replies on its own, unless the judge holds a reply. Every refund asks.
+# Solving tickets asks, and nothing is deleted.
+#
+# Tickets are outside content, so the ticket rules are in allow_after. A rule matches only when
+# the call names its public flag, so a call without one asks.
+allow_after:
+  outside:
+    - "*/ZENDESK_UPDATE_ZENDESK_TICKET(comment_public = false)"
+    - "*/ZENDESK_REPLY_ZENDESK_TICKET(public = false)"
+    - "*/ZENDESK_REPLY_ZENDESK_TICKET(public = true)"
+    - write_file(PLAYBOOK.md)
+    - edit_file(PLAYBOOK.md)
+ask:
+  "*/STRIPE_CREATE_REFUND": "{{lead}} approves each refund."
+  "*/STRIPE_CREATE_CHARGE_REFUND": "{{lead}} approves each refund."
+  "*/ZENDESK_UPDATE_ZENDESK_TICKET(status = solved)": A person decides that a ticket is solved.
+  "*/ZENDESK_UPDATE_ZENDESK_TICKET(status = closed)": A person decides that a ticket is solved.
+deny:
+  "*/ZENDESK_DELETE_*": Nothing in Zendesk is deleted.
+  "*/STRIPE_DELETE_*": Nothing in Stripe is deleted.
+  "*/STRIPE_CANCEL_*": A person cancels subscriptions and payments.
+  "*/STRIPE_CAPTURE_*": The agent doesn't take payments.
+  "*/STRIPE_CONFIRM_*": The agent doesn't take payments.
+  "*/STRIPE_CLOSE_*": A person handles disputes.
+  delete_file: Notes are kept.
+default: {read_only: allow, else: ask}
+budget: {tokens: 2000000, per: day, on_exhausted: deny}
+judge:
+  questions:
+    - question: >-
+        Would {{lead}}, who leads {{company}}'s support team, rather review this reply before
+        the customer sees it? They would: if it promises a date, a fix, a refund or a credit; if
+        it guesses at a cause; if it says something the help center doesn't back; if it is curt
+        or blames the customer; or if the customer is upset.
+      tools: ["*/ZENDESK_REPLY_ZENDESK_TICKET"]
+      ask: 0.3
+      message: This reply may need {{lead}} to look first.
