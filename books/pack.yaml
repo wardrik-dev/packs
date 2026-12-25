@@ -1,0 +1,34 @@
+name: books
+version: 0.1.0
+summary: Records each invoice that arrives by email as a bill in QuickBooks, and asks you before large ones.
+wardrik: 0.1.19
+
+inputs:
+  - name: name
+    ask: Your first name, as the agent should call you.
+    example: Jo
+  - name: limit
+    ask: The bill amount, in your books' currency, at or above which a bill waits for you.
+    default: "1000"
+  - name: search
+    ask: A Gmail search that finds the mail your vendors send invoices in.
+    default: "has:attachment (invoice OR bill OR statement) newer_than:3d"
+
+needs:
+  accounts:
+    mail:
+      about: The Gmail account that your vendors send invoices to.
+      app: gmail
+      server:
+        except: ["COMPOSIO_*", GMAIL_SEND_*, GMAIL_REPLY_TO_THREAD, GMAIL_DELETE_*, GMAIL_MOVE_TO_TRASH]
+    books:
+      about: The QuickBooks company that the agent records bills in.
+      app: quickbooks
+      server:
+        except: ["COMPOSIO_*"]
+
+first_ask:
+  agent: books
+  message: >-
+    Read the vendors in QuickBooks and the last month of invoice mail, and write in VENDORS.md
+    which vendor each sender is. Then say when you'll first record bills.

@@ -20,6 +20,8 @@ rik pack install release-watch
 | [inbox-replies](inbox-replies/) | Triages your inboxes each weekday, and answers routine mail in your voice | Composio, TypeSafe key |
 | [ci-fixer](ci-fixer/) | Explains each failed CI run, and fixes small ones on a branch for you to push | GitHub, Claude Code |
 | [sentry-fixer](sentry-fixer/) | Fixes each new Sentry issue on its own computer, and opens a pull request when you approve it in Slack | Sentry, GitHub, Slack, computers |
+| [books](books/) | Records each invoice that arrives by email as a bill in QuickBooks, and asks you before large ones | Gmail, QuickBooks |
+| [support-triage](support-triage/) | Works your Zendesk queue, answers what your help center covers, and routes refunds to a lead | Zendesk, Stripe, Slack, TypeSafe key |
 
 Each pack's README says what its agents do without asking, what they ask first, what they never
 do, and their budget.
