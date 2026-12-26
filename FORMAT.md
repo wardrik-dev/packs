@@ -97,7 +97,7 @@ existing entry and doesn't change it. The installer tells you about each entry t
 
 A slot is one kind of account. For example, `mail`. The installer connects one account for each
 slot. When `many` is `true`, you can connect as many accounts as you like for the slot. The
-installer gives each account a name, such as `mail_work` or `mail_personal`.
+installer gives each account a name, such as `gmail_work` or `gmail_personal`.
 
 - `app` names the app to connect. For example, `gmail` or `sentry`. Your deployment's broker
   connects the app. The pack doesn't name the broker.
@@ -115,7 +115,7 @@ connected the first time an agent's call needs it. That call waits for you to si
 link, and then it continues.
 
 In an agent file, `mail/*` in the `tools` list becomes one entry for each account. For example,
-`mail_work/*` and `mail_personal/*`. `{{accounts.mail}}` becomes the names of the accounts,
+`gmail_work/*` and `gmail_personal/*`. `{{accounts.mail}}` becomes the names of the accounts,
 separated by commas. Write policy patterns such as `*/GMAIL_SEND_*`, so that each pattern applies
 to every account.
 
