@@ -1,7 +1,7 @@
 # Wardrik packs
 
-Agents you can install on your own [Wardrik](https://docs.wardrik.tech) daemon, ready to run. Each
-pack says what its agents may do without asking before you install it, and they still answer to
+Agents that are ready to run on [Wardrik](https://docs.wardrik.tech), the open-source server for
+running agents. Each pack says what its agents may do without asking before you install it, and they still answer to
 you after.
 
 ```sh
