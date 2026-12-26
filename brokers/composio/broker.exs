@@ -137,8 +137,8 @@ defmodule Broker.Composio do
   defp read_status(_none), do: nil
 
   def create_session(settings, user_id, toolkit) do
-    %{body: body} =
-      Req.post!("#{@base}/tool_router/session",
+    response =
+      Req.post("#{@base}/tool_router/session",
         headers: [{"x-api-key", settings.composio_key}],
         json: %{
           user_id: user_id,
@@ -149,20 +149,36 @@ defmodule Broker.Composio do
         }
       )
 
-    Map.fetch!(body, "session_id")
+    read_field(response, "session_id", "make a session for #{toolkit}")
   end
 
   def mcp_url(session), do: "https://backend.composio.dev/tool_router/#{session}/mcp"
 
   def create_link(settings, session, toolkit, callback_url) do
-    %{body: body} =
-      Req.post!("#{@base}/tool_router/session/#{session}/link",
+    response =
+      Req.post("#{@base}/tool_router/session/#{session}/link",
         headers: [{"x-api-key", settings.composio_key}],
         json: %{toolkit: toolkit, callback_url: callback_url}
       )
 
-    Map.fetch!(body, "redirect_url")
+    read_field(response, "redirect_url", "make a connect link for #{toolkit}")
   end
+
+  defp read_field({:ok, %{status: 200, body: %{} = body}}, field, doing) do
+    case Map.fetch(body, field) do
+      {:ok, value} -> {:ok, value}
+      :error -> {:error, "Composio didn't #{doing}: its answer has no #{field}."}
+    end
+  end
+
+  defp read_field({:ok, %{status: status, body: body}}, _field, doing),
+    do: {:error, "Composio didn't #{doing}: it answered #{status}, #{read_message(body)}"}
+
+  defp read_field({:error, exception}, _field, doing),
+    do: {:error, "Composio didn't #{doing}: #{Exception.message(exception)}"}
+
+  defp read_message(%{"error" => %{"message" => message}}), do: message
+  defp read_message(body), do: inspect(body)
 end
 
 defmodule Broker.Name do
@@ -195,7 +211,7 @@ defmodule Broker.Sessions do
       key = "#{principal} #{name}"
 
       case Map.fetch(sessions, key) do
-        {:ok, session} -> {session, state}
+        {:ok, session} -> {{:ok, session}, state}
         :error -> create_session(settings, sessions, key, name, principal)
       end
     end)
@@ -205,10 +221,17 @@ defmodule Broker.Sessions do
     credential = Map.get(settings.credentials, name, %{})
     {:ok, toolkit} = Broker.Name.read_toolkit(name)
     user_id = name_user(settings, credential, name, principal)
-    session = Broker.Composio.create_session(settings, user_id, toolkit)
+
+    case Broker.Composio.create_session(settings, user_id, toolkit) do
+      {:ok, session} -> keep_session(settings, sessions, key, session)
+      {:error, why} -> {{:error, why}, {settings, sessions}}
+    end
+  end
+
+  defp keep_session(settings, sessions, key, session) do
     sessions = Map.put(sessions, key, session)
     File.write!(settings.sessions_path, JSON.encode!(sessions))
-    {session, {settings, sessions}}
+    {{:ok, session}, {settings, sessions}}
   end
 
   # A credential with its own user_id is one account for everyone who asks. Keep that to a
@@ -246,7 +269,7 @@ defmodule Broker.Router do
     conn = Plug.Conn.fetch_query_params(conn)
     %{"credential" => name, "principal" => principal} = conn.query_params
     {:ok, toolkit} = Broker.Name.read_toolkit(name)
-    session = Broker.Sessions.fetch_session(name, principal)
+    {:ok, session} = Broker.Sessions.fetch_session(name, principal)
 
     case Broker.Composio.fetch_status(settings, session, toolkit) do
       "ACTIVE" ->
@@ -266,8 +289,9 @@ defmodule Broker.Router do
   defp answer_request(%{"credential" => name, "principal" => principal} = request, settings) do
     case Broker.Name.read_toolkit(name) do
       {:ok, toolkit} ->
-        session = Broker.Sessions.fetch_session(name, principal)
-        answer_for_session(settings, request, toolkit, session)
+        name
+        |> Broker.Sessions.fetch_session(principal)
+        |> answer_for_session(settings, request, toolkit)
 
       :error ->
         %{
@@ -277,7 +301,12 @@ defmodule Broker.Router do
     end
   end
 
-  defp answer_for_session(settings, request, toolkit, session) do
+  defp answer_for_session({:error, why}, _settings, _request, _toolkit) do
+    Logger.warning(why)
+    %{error: why}
+  end
+
+  defp answer_for_session({:ok, session}, settings, request, toolkit) do
     %{"credential" => name, "principal" => principal} = request
 
     case Broker.Composio.fetch_status(settings, session, toolkit) do
@@ -294,10 +323,14 @@ defmodule Broker.Router do
         Logger.info("#{name} for #{principal}: #{inspect(status)}, sending a connect link")
         query = URI.encode_query(%{credential: name, principal: principal})
         callback = settings.public_url <> "/callback?" <> query
-        link = Broker.Composio.create_link(settings, session, toolkit, callback)
-        %{authorize: link}
+        settings
+        |> Broker.Composio.create_link(session, toolkit, callback)
+        |> answer_link()
     end
   end
+
+  defp answer_link({:ok, link}), do: %{authorize: link}
+  defp answer_link({:error, why}), do: %{error: why}
 
   defp tell_wardrik(settings, change) do
     body = JSON.encode!(change)
