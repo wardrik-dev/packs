@@ -2,6 +2,10 @@
 #
 #   elixir broker.exs
 #
+# Each credential is named for its Composio toolkit and a label. For example, `gmail_work`. The label follows
+# the last underscore, and the toolkit is the rest, so `google_drive_team` is the `google_drive`
+# toolkit. The broker opens every tool of that toolkit.
+#
 # Reads COMPOSIO_API_KEY and BROKER_SECRET from the environment, or from the env file at
 # BROKER_ENV (default ~/.config/wardrik/env). Reads its settings from broker.json beside this file,
 # or from BROKER_CONFIG, and keeps each session in sessions.json beside the settings.
@@ -30,8 +34,7 @@ defmodule Broker.Settings do
       public_url: Map.get(settings, "public_url", "http://127.0.0.1:#{port}"),
       wardrik_url:
         System.get_env("WARDRIK_URL") || Map.get(settings, "wardrik_url", "http://127.0.0.1:4747"),
-      toolkits: Map.fetch!(settings, "toolkits"),
-      credentials: Map.fetch!(settings, "credentials"),
+      credentials: Map.get(settings, "credentials", %{}),
       user_prefix: Map.get(settings, "user_prefix", "wardrik"),
       ttl: Map.get(settings, "expires_in", 300),
       sessions_path: config_path |> Path.dirname() |> Path.join("sessions.json"),
@@ -117,7 +120,7 @@ defmodule Broker.Signature do
 end
 
 defmodule Broker.Composio do
-  @base "https://backend.composio.dev/api/v3"
+  @base "https://backend.composio.dev/api/v3.1"
 
   def fetch_status(settings, session, toolkit) do
     %{body: body} =
@@ -133,15 +136,14 @@ defmodule Broker.Composio do
   defp read_status(%{"connected_account" => %{"status" => status}}), do: status
   defp read_status(_none), do: nil
 
-  def create_session(settings, user_id, toolkit, tools) do
+  def create_session(settings, user_id, toolkit) do
     %{body: body} =
       Req.post!("#{@base}/tool_router/session",
         headers: [{"x-api-key", settings.composio_key}],
         json: %{
           user_id: user_id,
           toolkits: %{enable: [toolkit]},
-          tools: %{toolkit => %{enable: tools}},
-          preload: %{tools: tools},
+          preload: %{tools: "all"},
           manage_connections: %{enable: false},
           workbench: %{enable: false}
         }
@@ -160,6 +162,15 @@ defmodule Broker.Composio do
       )
 
     Map.fetch!(body, "redirect_url")
+  end
+end
+
+defmodule Broker.Name do
+  def read_toolkit(name) do
+    case String.split(name, "_") do
+      [_one] -> :error
+      parts -> {:ok, parts |> Enum.drop(-1) |> Enum.join("_")}
+    end
   end
 end
 
@@ -191,11 +202,10 @@ defmodule Broker.Sessions do
   end
 
   defp create_session(settings, sessions, key, name, principal) do
-    credential = Map.fetch!(settings.credentials, name)
-    toolkit = Map.fetch!(credential, "toolkit")
-    tools = settings.toolkits |> Map.fetch!(toolkit) |> Map.fetch!("tools")
+    credential = Map.get(settings.credentials, name, %{})
+    {:ok, toolkit} = Broker.Name.read_toolkit(name)
     user_id = name_user(settings, credential, name, principal)
-    session = Broker.Composio.create_session(settings, user_id, toolkit, tools)
+    session = Broker.Composio.create_session(settings, user_id, toolkit)
     sessions = Map.put(sessions, key, session)
     File.write!(settings.sessions_path, JSON.encode!(sessions))
     {session, {settings, sessions}}
@@ -235,7 +245,7 @@ defmodule Broker.Router do
     settings = conn.assigns.settings
     conn = Plug.Conn.fetch_query_params(conn)
     %{"credential" => name, "principal" => principal} = conn.query_params
-    %{"toolkit" => toolkit} = Map.fetch!(settings.credentials, name)
+    {:ok, toolkit} = Broker.Name.read_toolkit(name)
     session = Broker.Sessions.fetch_session(name, principal)
 
     case Broker.Composio.fetch_status(settings, session, toolkit) do
@@ -254,13 +264,16 @@ defmodule Broker.Router do
   end
 
   defp answer_request(%{"credential" => name, "principal" => principal} = request, settings) do
-    case Map.fetch(settings.credentials, name) do
-      {:ok, %{"toolkit" => toolkit}} ->
+    case Broker.Name.read_toolkit(name) do
+      {:ok, toolkit} ->
         session = Broker.Sessions.fetch_session(name, principal)
         answer_for_session(settings, request, toolkit, session)
 
       :error ->
-        %{error: "This broker doesn't give #{name}."}
+        %{
+          error:
+            "#{name} doesn't name a toolkit. Name the credential for its toolkit and a label, such as gmail_work."
+        }
     end
   end
 

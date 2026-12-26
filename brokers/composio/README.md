@@ -21,28 +21,43 @@ It runs beside your daemon, not in it. A daemon without it runs as before.
    `~/.config/wardrik/broker/`.
 2. Add `COMPOSIO_API_KEY` and a `BROKER_SECRET` to `~/.config/wardrik/env`. Make the secret with
    `echo "whsec_$(openssl rand -base64 32)"`.
-3. In `broker.json`, list each toolkit's tools under `toolkits`, and each credential under
-   `credentials`, with its toolkit.
-4. In `config.yaml`, point Wardrik at the broker, and add an MCP server for each credential:
+3. In `config.yaml`, point Wardrik at the broker, and add an MCP server for each account:
 
    ```yaml
    broker:
      url: http://127.0.0.1:4750/credentials
      secret: ${BROKER_SECRET}
-     credentials: [mail_work, mail_personal]
+     credentials: ["gmail_*"]
    mcp:
-     mail_work:
-       credential: mail_work
+     gmail_work:
+       credential: gmail_work
        except: ["COMPOSIO_*"]
        gated: [GMAIL_SEND_*, GMAIL_REPLY_TO_THREAD]
    ```
 
    The server has no `url`: the broker gives it.
-5. Start it with `elixir broker.exs`, or as a user service with `wardrik-broker.service`. Then
+4. Start it with `elixir broker.exs`, or as a user service with `wardrik-broker.service`. Then
    restart the daemon, and run `wardrik doctor`.
 
 The first call that needs an account waits on a connect link. Open it, connect the account, and
 the call carries on.
+
+## Name each account
+
+Name each credential for its Composio toolkit and a label, joined by an underscore. For example,
+`gmail_work` is a Gmail account labeled `work`. The label is the part after the last underscore,
+and the toolkit is the rest, so `google_drive_team` is a `google_drive` account labeled `team`.
+You can't put an underscore in a label, because the broker would read it as part of the toolkit.
+Use a hyphen instead. For example, `gmail_side-project`.
+
+The broker opens every tool of the account's toolkit. To add an account, add its MCP server to
+`config.yaml` with a name that the `credentials` glob matches. The broker needs no change.
+
+Earlier versions of this broker read each credential's `toolkit` and each toolkit's `tools` from
+`broker.json`. This version ignores both. If a credential's name doesn't start with its toolkit,
+rename the credential and its MCP server, and connect the account again under the new name.
+Sessions that an earlier version made keep only the tools it listed. Delete `sessions.json` to
+make new sessions with every tool. Connected accounts stay connected.
 
 ## Settings
 
@@ -53,8 +68,7 @@ the call carries on.
 | `wardrik_url` | `http://127.0.0.1:4747` | where the broker tells Wardrik an account is connected |
 | `expires_in` | `300` | seconds Wardrik keeps an answer before it asks again |
 | `user_prefix` | `wardrik` | the start of each Composio user's name |
-| `toolkits` | | each toolkit's `tools` |
-| `credentials` | | each credential's `toolkit`. A `user_id` makes it one Composio user for everyone, for a deployment with one person |
+| `credentials` | `{}` | settings for each credential, by name. A credential's `user_id` makes it one Composio user for everyone, for a deployment with one person |
 
 `BROKER_CONFIG`, `BROKER_ENV`, `BROKER_PORT` and `WARDRIK_URL` override where it reads its
 settings and secrets, its port, and Wardrik's address.
@@ -64,7 +78,5 @@ settings and secrets, its port, and Wardrik's address.
 - **Exclude Composio's own tools.** The tool router adds `COMPOSIO_*` tools that run other tools.
   Policy rules match tool names, so those would get past them. Every server keeps
   `except: ["COMPOSIO_*"]`.
-- **List each new account twice.** Wardrik's `broker.credentials` must name each credential, so a
-  new account needs a line there and in `broker.json`, and a restart of both.
 - **Connect links come back to the broker.** The browser that connects an account must reach
   `public_url`.
