@@ -1,5 +1,5 @@
 ---
-description: Triages, fixes and reviews new Sentry issues in {{owner}}/{{repo}} on its own computer, as the steps of the sentry-fixer workflow.
+description: Triages, fixes and reviews new Sentry issues in {{owner}}/{{repo}} on its own computer in the steps of the sentry-fixer workflow.
 tools: [sentry/*, github/*, fixer, files]
 context: [MEMORY.md]
 policy: sentry-fixer

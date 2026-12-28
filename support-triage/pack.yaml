@@ -1,11 +1,11 @@
 name: support-triage
-version: 1.0.0
+version: 1.0.1
 summary: Works your Zendesk queue during business hours, answers what your help center covers, and routes refunds to a lead.
 wardrik: 0.1.19
 
 inputs:
   - name: company
-    ask: Your company's name, as the agent signs replies.
+    ask: The company name that the agent signs replies with.
     example: Acme
   - name: lead
     ask: The name of the support lead who approves refunds and takes escalations.

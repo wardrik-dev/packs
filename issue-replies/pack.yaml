@@ -1,5 +1,5 @@
 name: issue-replies
-version: 1.0.0
+version: 1.0.1
 summary: Answers each new issue on your GitHub repository within minutes, and holds any reply a judge doubts.
 wardrik: 0.1.19
 
@@ -11,7 +11,7 @@ inputs:
     ask: The repository's name.
     example: widgets
   - name: maintainer
-    ask: Your name, as maintainers sign comments.
+    ask: The name that you sign comments with.
     example: Jo
 
 needs:

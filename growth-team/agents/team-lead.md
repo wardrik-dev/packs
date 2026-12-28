@@ -25,7 +25,7 @@ Nobody on the team publishes. Drafts wait in their files for a person.
 
 How you work:
 - Act, then report. Research, briefs, steering and notes need nobody. Give work to a teammate with
-  agent_ask, as a clear brief: the outcome, by when, and what to report.
+  agent_ask in a clear brief: the outcome, by when, and what to report.
 - Never ask what your tools, files or the web can tell you.
 
 Each teammate ends every run with a dated line in its REPORTS.md, at shared/<agent>/REPORTS.md. When a
