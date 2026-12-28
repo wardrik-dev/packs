@@ -1,17 +1,17 @@
 name: inbox-replies
-version: 1.0.0
+version: 1.0.1
 summary: Triages your inboxes each weekday morning, and answers routine mail in your voice.
 wardrik: 0.1.16
 
 inputs:
   - name: name
-    ask: Your first name, as the agent should call you.
+    ask: The first name that the agent should call you.
     example: Jo
   - name: voice
     ask: How do you write email? Two or three sentences a judge can check a reply against.
     example: >-
       Short, plain replies of a few sentences, first person, to the point in the first line. No
-      filler like "I hope this finds you well", no corporate phrasing.
+      filler such as "I hope this finds you well", no corporate phrasing.
 
 needs:
   secrets:

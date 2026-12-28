@@ -12,7 +12,7 @@ jobs:
       - id: read
         agent: sentry-fixer
         prompt: |
-          Triage this new Sentry issue. Its webhook's issue is below, as JSON.
+          Triage this new Sentry issue. Its webhook's issue is below in JSON.
 
           1. If MEMORY.md has the issue, or an issue with the same cause, it isn't fixable.
           2. Read the issue, its latest event and its stack trace with the sentry tools.

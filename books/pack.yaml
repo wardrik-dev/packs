@@ -1,11 +1,11 @@
 name: books
-version: 1.0.0
+version: 1.0.1
 summary: Records each invoice that arrives by email as a bill in QuickBooks, and asks you before large ones.
 wardrik: 0.1.19
 
 inputs:
   - name: name
-    ask: Your first name, as the agent should call you.
+    ask: The first name that the agent should call you.
     example: Jo
   - name: limit
     ask: The bill amount, in your books' currency, at or above which a bill waits for you.

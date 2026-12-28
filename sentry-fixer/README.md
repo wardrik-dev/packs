@@ -67,8 +67,8 @@ the token. Connect a GitHub account whose token reaches only this repository.
 
 ## What it asks first
 
-- Opening a pull request. You approve it in Slack. The agent opens it with
-  its GitHub tool, and its policy asks you first.
+- Opening a pull request. You approve it in Slack. The agent opens it with its GitHub tool,
+  and the agent's policy asks you first.
 - Commenting on GitHub, and anything else that changes GitHub.
 
 ## What it never does
