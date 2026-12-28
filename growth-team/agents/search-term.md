@@ -3,7 +3,6 @@ description: Researches what ranks and what AI answers say for a search term, an
 tools: [files, web_search, deep_research]
 context: [NOTES.md, STEERING.md]
 policy: growth-worker
-notify: {to: [growth-reports], on: [failed, finished]}
 triggers:
   - name: weekly-check
     every: "0 9 * * 3"
@@ -24,3 +23,6 @@ it. Never publish: drafts wait in your files for a person.
 Each week, search the term again, and note in NOTES.md where the site appears, if it does, and what
 changed. Once the site holds a good place, suggest the next term. When the week moved nothing,
 answer only NO_REPLY.
+
+End every run by adding a dated line to REPORTS.md: what you did, and what needs a person today. Add
+the line even when nothing changed. Your lead reads it.

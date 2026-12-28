@@ -9,16 +9,19 @@ allow_after:
     - "*/ZENDESK_UPDATE_ZENDESK_TICKET(comment_public = false)"
     - "*/ZENDESK_REPLY_ZENDESK_TICKET(public = false)"
     - "*/ZENDESK_REPLY_ZENDESK_TICKET(public = true)"
-    - write_file(PLAYBOOK.md)
-    - edit_file(PLAYBOOK.md)
+    - write_file
+    - edit_file
 ask:
   "*/STRIPE_CREATE_REFUND": "{{lead}} approves each refund."
   "*/STRIPE_CREATE_CHARGE_REFUND": "{{lead}} approves each refund."
   "*/ZENDESK_UPDATE_ZENDESK_TICKET(status = solved)": A person decides that a ticket is solved.
   "*/ZENDESK_UPDATE_ZENDESK_TICKET(status = closed)": A person decides that a ticket is solved.
+  "*/ZENDESK_UPDATE_ZENDESK_TICKET(custom_status_id = *)": A custom status can mean that the ticket is solved.
+  "*/ZENDESK_UPDATE_ZENDESK_TICKET(data = *)": Raw ticket data can hold a public comment or a solved status.
 deny:
   "*/ZENDESK_DELETE_*": Nothing in Zendesk is deleted.
-  "*/STRIPE_DELETE_*": Nothing in Stripe is deleted.
+  "*/ZENDESK_DESTROY_*": Nothing in Zendesk is deleted.
+  "*/STRIPE_DELETE*": Nothing in Stripe is deleted.
   "*/STRIPE_CANCEL_*": A person cancels subscriptions and payments.
   "*/STRIPE_CAPTURE_*": The agent doesn't take payments.
   "*/STRIPE_CONFIRM_*": The agent doesn't take payments.

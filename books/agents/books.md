@@ -22,7 +22,8 @@ Each morning:
 2. Skip each message that LEDGER.md already lists, and each message that isn't an invoice, such
    as a receipt for something already paid, a quote, or a statement.
 3. For each invoice, read the vendor, the invoice number, the date, the due date, the currency and
-   the total.
+   the total. If the total is only in an attachment that you can't read, don't guess it. List the
+   invoice under "Needs {{name}}" instead.
 4. Find the vendor in QuickBooks. If the vendor isn't there, don't create the bill. List the
    invoice under "Needs {{name}}" instead.
 5. Query QuickBooks for a bill from that vendor with that invoice number. If one exists, add the

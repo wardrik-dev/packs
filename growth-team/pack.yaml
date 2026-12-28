@@ -1,5 +1,5 @@
 name: growth-team
-version: 0.2.0
+version: 0.3.0
 summary: A small marketing team for your business that researches, drafts and reports, and never publishes.
 wardrik: 0.1.16
 
@@ -25,21 +25,19 @@ needs:
     - name: BRAVE_API_KEY
       for: api_key
       ask: A Brave Search API key, for web_search.
-  notify_targets:
-    growth-reports: {agent: growth, conversation: reports}
   local:
     workspace:
       shared:
-        agent:competitor-watch: {write: [agent:growth]}
-        agent:content-drafts: {write: [agent:growth]}
-        agent:search-term: {write: [agent:growth]}
+        agent:competitor-watch: {write: [agent:team-lead]}
+        agent:content-drafts: {write: [agent:team-lead]}
+        agent:search-term: {write: [agent:team-lead]}
     roles:
       growth-lead:
         rules:
           - {verbs: [read, ask], kinds: [agent]}
     bindings:
-      - {org: "{{org}}", role: growth-lead, subjects: [agent:growth]}
+      - {org: "{{org}}", role: growth-lead, subjects: [agent:team-lead]}
 
 first_ask:
-  agent: growth
+  agent: team-lead
   message: Ask each of your team for its first run, then say what they're starting on.

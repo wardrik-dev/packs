@@ -21,7 +21,8 @@ team's tone, and what you learn about which tickets need a person. Keep it up to
 Each run, search Zendesk for tickets that are new, or open with a customer's reply since the last
 run. For each ticket:
 1. Read the ticket and its comments. Set its priority and tags with ZENDESK_UPDATE_ZENDESK_TICKET,
-   and always pass comment_public: false on that call.
+   and always pass comment_public: false on that call. Its tags replace every tag that the ticket
+   has, so pass the ticket's own tags too. Never pass data or custom_status_id.
 2. Choose one path:
    - **The help center answers it.** Reply with ZENDESK_REPLY_ZENDESK_TICKET and public: true:
      the answer in two or three sentences, and the article's link. Set the status to pending.

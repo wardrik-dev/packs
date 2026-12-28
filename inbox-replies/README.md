@@ -31,16 +31,16 @@ A reply in an existing thread sends on its own, unless one of these holds it for
 
 ## What it does without asking
 
-- Reads mail, and labels it.
+- Reads mail.
 - Saves drafts.
 - Replies in existing threads, unless the judge or a rule holds the reply.
-- Writes and edits `ME.md`.
+- Writes and edits the files in its own workspace, such as `ME.md`.
 
 ## What it asks first
 
 - New mail that isn't a reply.
 - Replies the judge or a rule holds.
-- Anything else that changes something, such as creating a label.
+- Anything else that changes something, such as labeling mail.
 
 ## What it never does
 

@@ -86,7 +86,7 @@ field.
 | `servers` | `servers.put` | An MCP server, by name. |
 | `apis` | `apis.put` | A REST API, read from its OpenAPI description, by name. |
 | `computers` | `computers.put` | A computer template, by name. An agent gets the computer's tools when its `tools` list includes the computer's name. |
-| `notify_targets` | `notify_targets.put` | A notify target, by name. For example, a target that lets one agent of the pack report to another. |
+| `notify_targets` | `notify_targets.put` | A webhook that receives notices, by name, with its `url`. A target can't be an agent. |
 | `accounts` | | The accounts to connect, by slot. See [Accounts](#accounts). |
 | `local` | | Settings that only the `config.yaml` file of a self-hosted daemon can hold. See [local](#local). |
 
@@ -143,9 +143,13 @@ Write agent files in the format the daemon reads, and follow these rules:
 
 - Leave out `model`, `owner`, `org` and `channels`. You set these yourself, and the `defaults` in
   your `config.yaml` apply to them.
-- Leave out `notify`, unless the agent notifies a target that the pack declares in
-  `notify_targets`, or a Slack room that you give as an input. For example, when one agent of the
-  pack reports to another, or `notify: {to: ["slack:{{room}}"], on: [finished]}`.
+- Leave out `notify`, unless the agent notifies a webhook that the pack declares in
+  `notify_targets`, or a Slack room that you give as an input, such as
+  `notify: {to: ["slack:{{room}}"], on: [finished]}`. When one agent of the pack reports to another,
+  let the first agent write a file, and share that agent's workspace with the second.
+- The installer creates the pack's agents in the order of their names. An agent can share only the
+  workspace of an agent that already exists, so give an agent that shares another agent's workspace a
+  name that comes later in the alphabet.
 - Set `policy` to the name of a policy in the pack's `policies/` folder. Don't write rules inside
   the agent file.
 - Set the `timezone` of every trigger to `{{timezone}}`.

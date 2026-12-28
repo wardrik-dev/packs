@@ -1,19 +1,24 @@
 # Works on a branch in its own worktree without asking. It never pushes, merges or deletes. A re-run,
 # a comment or a pull request asks.
-allow: ["claude/*", write_file(MEMORY.md), edit_file(MEMORY.md)]
+allow: [claude, "claude/*", write_file, edit_file]
 allow_after:
-  outside: ["claude/*", write_file(MEMORY.md), edit_file(MEMORY.md)]
+  outside: [claude, "claude/*", write_file, edit_file]
 ask:
-  github/create_pull_request: This opens a pull request.
-  github/add_*: This comments on GitHub.
+  "*/create_pull_request": This opens a pull request.
+  "*/GITHUB_CREATE_A_PULL_REQUEST": This opens a pull request.
+  "*/add_*": This comments on GitHub.
+  "*/GITHUB_CREATE_AN_ISSUE_COMMENT": This comments on GitHub.
   github_actions/actions_re_run*: This re-runs CI.
 deny:
   claude/delete: Nothing is deleted.
-  "claude/execute(command = git push*)": A person pushes.
+  "claude/execute(command = *git push*)": A person pushes.
   "claude/execute(command = *--force*)": Nothing is force-pushed.
   "claude/execute(command = *--no-gpg-sign*)": Commits are signed.
   "claude/execute(command = *gpgsign=false*)": Commits are signed.
-  github/merge_*: A person merges.
-  github/delete_*: Nothing is deleted.
+  "*/merge_*": A person merges.
+  "*/GITHUB_MERGE_*": A person merges.
+  "*/GITHUB_PULLS_MERGE_*": A person merges.
+  "*/delete_*": Nothing is deleted.
+  "*/GITHUB_*DELETE_*": Nothing is deleted.
 default: {read_only: allow, else: ask}
 budget: {tokens: 3000000, per: day, on_exhausted: deny}

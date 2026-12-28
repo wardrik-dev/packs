@@ -3,7 +3,6 @@ description: Each week, what your competitors changed, with a source for every c
 tools: [files, web_search, deep_research]
 context: [NOTES.md, STEERING.md]
 policy: growth-worker
-notify: {to: [growth-reports], on: [failed, finished]}
 triggers:
   - name: monday-check
     every: "0 9 * * 1"
@@ -21,3 +20,6 @@ with NOTES.md.
 Answer with what changed since last week, competitor by competitor, each claim with the link it
 came from. Then say what it means for this business, and one thing worth doing about it. Update
 NOTES.md with what you found. When nothing changed, answer only NO_REPLY.
+
+End every run by adding a dated line to REPORTS.md: what you did, and what needs a person today. Add
+the line even when nothing changed. Your lead reads it.

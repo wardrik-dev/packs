@@ -3,7 +3,6 @@ description: Researches a topic each week and drafts a post with three headlines
 tools: [files, web_search]
 context: [NOTES.md, STEERING.md]
 policy: growth-worker
-notify: {to: [growth-reports], on: [failed, finished]}
 triggers:
   - name: weekly-draft
     every: "0 9 * * 2"
@@ -22,3 +21,6 @@ If a person edited an earlier draft, read what they changed, and keep to it from
 NOTES.md what you wrote, and what you learned from their edits.
 
 Never publish. Answer with the headlines, a two-line summary, and where the draft is.
+
+End every run by adding a dated line to REPORTS.md: what you did, and what needs a person today. Add
+the line even when nothing changed. Your lead reads it.

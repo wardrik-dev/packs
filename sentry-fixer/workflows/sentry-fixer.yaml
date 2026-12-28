@@ -103,12 +103,20 @@ jobs:
   open:
     needs: [fix, review]
     steps:
-      - uses: tool/github/create_pull_request
+      - id: open
         agent: sentry-fixer
-        with:
-          owner: "{{owner}}"
-          repo: "{{repo}}"
+        prompt: |
+          Open one pull request in {{owner}}/{{repo}} with the GitHub tool that creates pull requests,
+          `create_pull_request` or `GITHUB_CREATE_A_PULL_REQUEST`. Pass owner {{owner}}, repo
+          {{repo}}, and the head, base, title and body below, exactly as they are. A person approves
+          the call in Slack. If the person refuses it, don't try again, and return an empty url.
+
           head: ${{ needs.fix.outputs.branch }}
           base: ${{ needs.fix.outputs.base }}
           title: ${{ needs.fix.outputs.title }}
-          body: ${{ needs.fix.outputs.body }}
+          body:
+          ${{ needs.fix.outputs.body }}
+        outputs:
+          url: {type: string, description: "The pull request's link, or an empty text when a person refused it."}
+    outputs:
+      url: ${{ steps.open.outputs.url }}

@@ -7,8 +7,8 @@ allow_after:
   outside:
     - "*/GMAIL_CREATE_EMAIL_DRAFT"
     - "*/GMAIL_REPLY_TO_THREAD"
-    - write_file(ME.md)
-    - edit_file(ME.md)
+    - write_file
+    - edit_file
 ask:
   "*/GMAIL_SEND_*": This sends new mail as {{name}}.
   "*/GMAIL_REPLY_TO_THREAD(recipient_email = *noreply*)": This reply goes to an address no one reads.
@@ -17,8 +17,8 @@ ask:
   "*/GMAIL_REPLY_TO_THREAD(cc = *)": This reply adds people to the thread.
   "*/GMAIL_REPLY_TO_THREAD(bcc = *)": This reply adds people to the thread.
 deny:
-  "*/GMAIL_DELETE_*": Nothing in the inbox is deleted.
-  "*/GMAIL_MOVE_TO_TRASH": Nothing in the inbox is deleted.
+  "*/GMAIL_*DELETE_*": Nothing in the inbox is deleted.
+  "*/GMAIL_MOVE_*": Nothing in the inbox is deleted.
 default: {read_only: allow, else: ask}
 budget: {tokens: 1000000, per: day, on_exhausted: deny}
 judge:

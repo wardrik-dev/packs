@@ -1,5 +1,5 @@
 name: release-watch
-version: 0.2.0
+version: 1.0.0
 summary: Reads new releases of the projects you depend on, and says which ones change your work.
 wardrik: 0.1.16
 

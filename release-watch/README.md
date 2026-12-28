@@ -21,7 +21,7 @@ Tell it about a new repository or an open item, and it updates `WATCHING.md` and
 ## What it does without asking
 
 - Reads feeds, and its own definition.
-- Writes and edits `WATCHING.md`.
+- Writes and edits the files in its own workspace, such as `WATCHING.md`.
 - Sets its own triggers, before it has read any release.
 
 ## What it asks first
