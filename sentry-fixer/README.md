@@ -55,7 +55,8 @@ rik pack install sentry-fixer
 - Reads GitHub.
 - Runs commands on its own computer, including `git push` of its branch. It needs these commands
   to fix the issue, even after it reads the issue.
-- Writes and edits `MEMORY.md`.
+- Writes and edits the files in its own workspace: `MEMORY.md`, and the notes it takes as it works.
+- Returns each step's outputs to the workflow.
 
 The computer holds a GitHub token of the person that the agent works for, so its commands can
 reach everything that the token reaches. An issue's text comes from your app's users, and the
