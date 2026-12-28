@@ -1,5 +1,5 @@
 name: sentry-fixer
-version: 0.2.1
+version: 1.0.0
 summary: Fixes each new Sentry issue on a computer of its own, reviews the fix, and opens a pull request you approve.
 wardrik: 0.1.19
 

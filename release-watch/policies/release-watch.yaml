@@ -2,12 +2,12 @@
 # Once a turn has read a release, changing a trigger asks.
 allow:
   - self_trigger_set
-  - write_file(WATCHING.md)
-  - edit_file(WATCHING.md)
+  - write_file
+  - edit_file
 allow_after:
   outside:
-    - write_file(WATCHING.md)
-    - edit_file(WATCHING.md)
+    - write_file
+    - edit_file
 deny:
   delete_file: Notes are kept.
   self_trigger_remove: Triggers are removed by a person.

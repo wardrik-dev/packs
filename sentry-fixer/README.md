@@ -67,14 +67,20 @@ the token. Connect a GitHub account whose token reaches only this repository.
 
 ## What it asks first
 
-- Opening a pull request. You approve it in Slack. The workflow opens it with the agent's
-  GitHub tool, and the agent's policy asks you first, as it would for the agent itself.
+- Opening a pull request. You approve it in Slack. The agent opens it with
+  its GitHub tool, and its policy asks you first.
 - Commenting on GitHub, and anything else that changes GitHub.
 
 ## What it never does
 
 - Merges, deletes anything on GitHub, or force-pushes.
 - Changes anything in Sentry.
+
+## Tools it relies on
+
+These GitHub tools: `create_pull_request` and `add_issue_comment` from GitHub's
+own MCP server, or `GITHUB_CREATE_A_PULL_REQUEST` and `GITHUB_CREATE_AN_ISSUE_COMMENT` from a broker
+such as Composio.
 
 ## Budget
 

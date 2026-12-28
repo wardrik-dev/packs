@@ -142,9 +142,17 @@ defmodule Check do
     [
       unless(unknown_needs == [], do: "#{name}/pack.yaml: unknown needs #{Enum.join(unknown_needs, ", ")}"),
       unless(unknown_local == [], do: "#{name}/pack.yaml: local can't set #{Enum.join(unknown_local, ", ")}")
-      | secrets ++ check_accounts(name, Map.get(needs, "accounts", %{}))
+      | secrets ++
+          check_accounts(name, Map.get(needs, "accounts", %{})) ++
+          check_notify_targets(name, Map.get(needs, "notify_targets", %{}))
     ]
     |> Enum.reject(&is_nil/1)
+  end
+
+  defp check_notify_targets(name, targets) do
+    targets
+    |> Enum.reject(fn {_target, settings} -> is_map(settings) and is_binary(settings["url"]) end)
+    |> Enum.map(fn {target, _settings} -> "#{name}/pack.yaml: notify target #{target} needs a url, since a target is a webhook" end)
   end
 
   defp check_accounts(name, accounts) do
@@ -207,7 +215,8 @@ defmodule Check do
     [
       unless(left_out == [], do: "#{file}: leave out #{Enum.join(left_out, ", ")}"),
       check_agent_policy(pack, file, settings["policy"]),
-      check_notify(file, settings["notify"], targets)
+      check_notify(file, settings["notify"], targets),
+      check_shared(file, settings["workspace"])
       | check_triggers(file, Map.get(settings, "triggers", []))
     ]
     |> Enum.reject(&is_nil/1)
@@ -219,6 +228,20 @@ defmodule Check do
   end
 
   defp check_agent_policy(_pack, file, _policy), do: "#{file}: name a policy from the pack's policies/"
+
+  defp check_shared(file, %{"shared" => shared}) when is_map(shared) do
+    agent = Path.basename(file, ".md")
+
+    later =
+      for {_mount, %{"agent" => "agent:" <> other}} <- shared,
+          other >= agent,
+          do: other
+
+    unless later == [],
+      do: "#{file}: agents are created in name order, so this agent can't share the workspace of #{Enum.join(later, ", ")}, which is created later"
+  end
+
+  defp check_shared(_file, _workspace), do: nil
 
   defp check_notify(_file, nil, _targets), do: nil
 

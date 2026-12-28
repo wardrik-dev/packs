@@ -1,5 +1,5 @@
 name: books
-version: 0.1.0
+version: 1.0.0
 summary: Records each invoice that arrives by email as a bill in QuickBooks, and asks you before large ones.
 wardrik: 0.1.19
 
@@ -20,7 +20,7 @@ needs:
       about: The Gmail account that your vendors send invoices to.
       app: gmail
       server:
-        except: ["COMPOSIO_*", GMAIL_SEND_*, GMAIL_REPLY_TO_THREAD, GMAIL_DELETE_*, GMAIL_MOVE_TO_TRASH]
+        except: ["COMPOSIO_*", GMAIL_SEND_*, GMAIL_REPLY_TO_THREAD, GMAIL_FORWARD_*, "GMAIL_*DELETE*", "GMAIL_*TRASH*"]
     books:
       about: The QuickBooks company that the agent records bills in.
       app: quickbooks

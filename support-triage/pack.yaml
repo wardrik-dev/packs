@@ -1,5 +1,5 @@
 name: support-triage
-version: 0.1.0
+version: 1.0.0
 summary: Works your Zendesk queue during business hours, answers what your help center covers, and routes refunds to a lead.
 wardrik: 0.1.19
 
@@ -27,12 +27,12 @@ needs:
       about: The Zendesk account whose tickets the agent works.
       app: zendesk
       server:
-        except: ["COMPOSIO_*", ZENDESK_DELETE_*]
+        except: ["COMPOSIO_*", ZENDESK_DELETE_*, ZENDESK_DESTROY_*]
     payments:
       about: The Stripe account the agent reads charges from and proposes refunds in.
       app: stripe
       server:
-        except: ["COMPOSIO_*", STRIPE_DELETE_*]
+        except: ["COMPOSIO_*", "STRIPE_DELETE*"]
 
 first_ask:
   agent: support-triage

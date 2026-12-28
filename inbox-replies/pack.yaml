@@ -1,5 +1,5 @@
 name: inbox-replies
-version: 0.2.0
+version: 1.0.0
 summary: Triages your inboxes each weekday morning, and answers routine mail in your voice.
 wardrik: 0.1.16
 

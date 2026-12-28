@@ -1,5 +1,5 @@
 name: ci-fixer
-version: 0.2.3
+version: 1.0.0
 summary: Explains each failed CI run on your GitHub repository, and fixes small ones on a branch for you to push.
 wardrik: 0.1.19
 

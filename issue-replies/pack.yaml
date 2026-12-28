@@ -1,5 +1,5 @@
 name: issue-replies
-version: 0.2.3
+version: 1.0.0
 summary: Answers each new issue on your GitHub repository within minutes, and holds any reply a judge doubts.
 wardrik: 0.1.19
 

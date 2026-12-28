@@ -42,7 +42,7 @@ The comment rule names your repository, so a comment anywhere else asks.
 
 - Reads issues, code and docs.
 - Comments on issues in your repository, unless the judge holds the comment.
-- Writes and edits `PROJECT.md`.
+- Writes and edits the files in its own workspace, such as `PROJECT.md`.
 
 ## What it asks first
 
@@ -55,8 +55,9 @@ The comment rule names your repository, so a comment anywhere else asks.
 
 ## Tools it relies on
 
-The policy names the GitHub MCP server's `add_issue_comment`. If a new version of the server
-renames it, comments ask until the policy is updated.
+`add_issue_comment` from GitHub's own MCP server, or `GITHUB_CREATE_AN_ISSUE_COMMENT` from a broker
+such as Composio, both with `owner` and `repo`. If a tool is renamed, comments ask until the policy
+is updated.
 
 ## Budget
 

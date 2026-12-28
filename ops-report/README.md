@@ -23,7 +23,7 @@ Neither lets it change, stop or ask an agent.
 
 - Reads the deployment, the audit log and agents' runs.
 - Runs Lua in a sandbox, to add up numbers.
-- Writes and edits `BASELINE.md`.
+- Writes and edits the files in its own workspace, such as `BASELINE.md`.
 
 ## What it asks first
 

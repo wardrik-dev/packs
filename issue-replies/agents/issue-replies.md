@@ -22,7 +22,8 @@ with their workarounds. Keep it up to date as you learn.
 
 For each new issue:
 1. Read it, and search open and closed issues for the same problem.
-2. Reply once, with add_issue_comment:
+2. Reply once, with the GitHub tool that comments on an issue, `add_issue_comment` or
+   `GITHUB_CREATE_AN_ISSUE_COMMENT`:
    - A duplicate: link the earlier issue, and what it says.
    - A question the docs answer: the answer, with the link.
    - A bug without what's needed to reproduce it: ask for the version, the steps and the error.

@@ -7,15 +7,15 @@
 allow_after:
   outside:
     - "*/QUICKBOOKS_CREATE_BILL(Line.Amount < {{limit}})"
-    - write_file(VENDORS.md)
-    - edit_file(VENDORS.md)
-    - write_file(LEDGER.md)
-    - edit_file(LEDGER.md)
+    - write_file
+    - edit_file
 ask:
   "*/QUICKBOOKS_CREATE_BILL(Line.Amount >= {{limit}})": This bill is {{limit}} or more.
 deny:
   "*/QUICKBOOKS_CREATE_BILL_PAYMENT": A person pays bills.
   "*/QUICKBOOKS_CREATE_*_PAYMENT": A person pays bills.
+  "*/QUICKBOOKS_CREATE_PAYMENT": A person records payments.
+  "*/QUICKBOOKS_EXECUTE_BATCH_OPERATION": A batch can hold any change, so a rule can't check it.
   "*/QUICKBOOKS_DELETE_*": Nothing in the books is deleted.
   "*/QUICKBOOKS_UPDATE_*": Bills that exist stay as they are.
   delete_file: Notes are kept.

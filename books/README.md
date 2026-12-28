@@ -22,6 +22,11 @@ rik pack install books
 - Keeps `VENDORS.md`, which sender is which vendor, and `LEDGER.md`, each invoice it recorded.
 - Lists what it recorded, what waits for you, and what it couldn't match.
 
+## What it can't read
+
+The agent reads the text of a message. If an invoice's total is only in an attached file that the
+agent can't open, the agent lists the invoice for you and records no bill.
+
 ## How the limit stays safe
 
 An invoice is mail from outside, and anyone can send you mail. These hold a bill for you:
@@ -39,7 +44,7 @@ A bill records what you owe. It moves no money, and you can edit or void it in Q
 
 - Reads mail, and reads QuickBooks.
 - Creates a bill whose lines are each under your limit.
-- Writes and edits `VENDORS.md` and `LEDGER.md`.
+- Writes and edits the files in its own workspace, such as `VENDORS.md` and `LEDGER.md`.
 
 ## What it asks first
 
@@ -49,10 +54,10 @@ A bill records what you owe. It moves no money, and you can edit or void it in Q
 ## What it never does
 
 - Pays a bill: `QUICKBOOKS_CREATE_BILL_PAYMENT` and every other `QUICKBOOKS_CREATE_*_PAYMENT` tool
-  are denied.
+  are denied. So is `QUICKBOOKS_EXECUTE_BATCH_OPERATION`, because a batch can hold any change.
 - Deletes or changes anything in QuickBooks: `QUICKBOOKS_DELETE_*` and `QUICKBOOKS_UPDATE_*` are
   denied.
-- Sends, replies to or deletes mail. The Gmail server leaves those tools out.
+- Sends, forwards, replies to or deletes mail. The Gmail server leaves those tools out.
 
 ## Tools it relies on
 

@@ -13,6 +13,10 @@ rik pack install ci-fixer
   [Harnesses](https://docs.wardrik.tech/build/harnesses/).
 - A checkout of the repository on this machine. The pack adds it to `checkouts`.
 - A GitHub account. The installer connects it the first time the agent needs it.
+- An OAuth app or a broker credential named `github`, which gives the agent a GitHub token that can
+  read the repository's Actions runs and logs. See
+  [Accounts](https://docs.wardrik.tech/build/accounts/). Without it, the install stops before it
+  saves anything.
 - A webhook on the repository that sends workflow runs to the agent:
   1. Make a random secret, for example with `openssl rand -hex 32`, and give it to the installer
      as `CI_HOOK_SECRET`.
@@ -35,8 +39,8 @@ rik pack install ci-fixer
 ## What it does without asking
 
 - Reads runs, logs, issues and code.
-- Works in its own worktree with Claude Code, and commits there.
-- Writes and edits `MEMORY.md`.
+- Sends Claude Code a task. Claude Code works in a worktree of its own, and commits there.
+- Writes and edits the files in its own workspace, such as `MEMORY.md`.
 
 ## What it asks first
 
@@ -46,6 +50,12 @@ rik pack install ci-fixer
 ## What it never does
 
 - Pushes or force-pushes, skips commit signing, merges, or deletes anything.
+
+## Tools it relies on
+
+`claude`, the harness's tool that sends it a task, and these GitHub tools: `create_pull_request` and `add_issue_comment` from GitHub's
+own MCP server, or `GITHUB_CREATE_A_PULL_REQUEST` and `GITHUB_CREATE_AN_ISSUE_COMMENT` from a broker
+such as Composio.
 
 ## Budget
 

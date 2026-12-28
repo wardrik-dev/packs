@@ -1,5 +1,5 @@
 name: ops-report
-version: 0.2.0
+version: 1.0.0
 summary: Says each morning how your Wardrik deployment ran, and raises what needs a person.
 wardrik: 0.1.16
 

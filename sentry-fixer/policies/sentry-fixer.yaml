@@ -1,32 +1,37 @@
 allow:
   - "fixer/*"
-  - "sentry/SENTRY_GET_*"
-  - "sentry/SENTRY_FETCH_*"
-  - "sentry/SENTRY_LIST_*"
-  - "sentry/SENTRY_RETRIEVE_*"
-  - "sentry/SENTRY_QUERY_*"
+  - "*/SENTRY_GET_*"
+  - "*/SENTRY_FETCH_*"
+  - "*/SENTRY_LIST_*"
+  - "*/SENTRY_RETRIEVE_*"
+  - "*/SENTRY_QUERY_*"
   - workflow_result
   - write_file
   - edit_file
 allow_after:
   outside:
     - "fixer/*"
-    - "sentry/SENTRY_GET_*"
-    - "sentry/SENTRY_FETCH_*"
-    - "sentry/SENTRY_LIST_*"
-    - "sentry/SENTRY_RETRIEVE_*"
-    - "sentry/SENTRY_QUERY_*"
+    - "*/SENTRY_GET_*"
+    - "*/SENTRY_FETCH_*"
+    - "*/SENTRY_LIST_*"
+    - "*/SENTRY_RETRIEVE_*"
+    - "*/SENTRY_QUERY_*"
     - workflow_result
     - write_file
     - edit_file
 ask:
-  github/create_pull_request: This opens a pull request with the fix, for a person to review.
-  github/add_*: This comments on GitHub.
+  "*/create_pull_request": This opens a pull request with the fix, for a person to review.
+  "*/GITHUB_CREATE_A_PULL_REQUEST": This opens a pull request with the fix, for a person to review.
+  "*/add_*": This comments on GitHub.
+  "*/GITHUB_CREATE_AN_ISSUE_COMMENT": This comments on GitHub.
 deny:
   "fixer/run(command = *--force*)": Nothing is force-pushed.
   "fixer/run(command = *push*+*)": Nothing is force-pushed.
   "fixer/run(command = *--delete*)": Nothing is deleted on GitHub.
-  github/merge_*: A person merges.
-  github/delete_*: Nothing is deleted.
+  "*/merge_*": A person merges.
+  "*/GITHUB_MERGE_*": A person merges.
+  "*/GITHUB_PULLS_MERGE_*": A person merges.
+  "*/delete_*": Nothing is deleted.
+  "*/GITHUB_*DELETE_*": Nothing is deleted.
 default: {read_only: allow, else: ask}
 budget: {tokens: 3000000, per: day, on_exhausted: deny}

@@ -43,12 +43,12 @@ and the reason already filled in. Your lead approves it with one tap.
 - Reads tickets, the help center and Stripe.
 - Updates a ticket's priority, tags and status, except to solved or closed.
 - Writes internal notes, and sends public replies unless the judge holds one.
-- Writes and edits `PLAYBOOK.md`.
+- Writes and edits the files in its own workspace, such as `PLAYBOOK.md`.
 
 ## What it asks first
 
 - Every refund.
-- Marking a ticket solved or closed.
+- Marking a ticket solved or closed, or setting a custom status.
 - Public replies the judge holds.
 - Anything else that changes something.
 
